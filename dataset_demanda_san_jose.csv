@@ -1,24 +1,401 @@
 id_venta,fecha_hora,dia_semana,es_fin_de_semana,semana_iso,semana_del_mes,id_sede,nombre_sede,id_producto,nombre_producto,categoria,precio_unitario,costo_unitario,cantidad,metodo_entrega,origen
-1,2026-10-06 14:30:00,Tuesday,0,41,1,1,Sede Puente Piedra (Principal),1,Guantes para lavar,Hogar y Cocina,3.50,2.20,10,Recojo en Tienda,real
-1,2026-10-06 14:30:00,Tuesday,0,41,1,1,Sede Puente Piedra (Principal),2,Jarras de vidrio,Hogar y Cocina,7.50,4.80,6,Recojo en Tienda,real
-1,2026-10-06 14:30:00,Tuesday,0,41,1,1,Sede Puente Piedra (Principal),6,Perchero multiusos,Hogar y Cocina,10.00,6.50,2,Recojo en Tienda,real
-2,2026-10-07 16:15:00,Wednesday,0,41,1,2,Sede Los Olivos,17,Cartera multiusos,Moda y Accesorios,18.00,11.70,10,Delivery,real
-3,2026-10-08 11:20:00,Thursday,0,41,2,1,Sede Puente Piedra (Principal),17,Cartera multiusos,Moda y Accesorios,18.00,11.70,2,Recojo en Tienda,real
-3,2026-10-08 11:20:00,Thursday,0,41,2,1,Sede Puente Piedra (Principal),11,Mini joyero de cuero,Belleza y Cuidado Personal,9.00,5.85,2,Recojo en Tienda,real
-3,2026-10-08 11:20:00,Thursday,0,41,2,1,Sede Puente Piedra (Principal),2,Jarras de vidrio,Hogar y Cocina,1.00,0.65,1,Recojo en Tienda,real
-4,2026-10-10 09:02:29,Saturday,1,41,2,1,Sede Puente Piedra (Principal),1,Guantes para lavar,Hogar y Cocina,3.50,2.20,1,Recojo en Tienda,real
-5,2026-10-10 14:13:26,Saturday,1,41,2,1,Sede Puente Piedra (Principal),12,Cafetera de vidrio,Hogar y Cocina,7.50,4.85,7,Recojo en Tienda,real
-6,2026-10-10 14:13:59,Saturday,1,41,2,1,Sede Puente Piedra (Principal),12,Cafetera de vidrio,Hogar y Cocina,7.50,4.85,1,Recojo en Tienda,real
-7,2026-10-10 14:20:11,Saturday,1,41,2,1,Sede Puente Piedra (Principal),1,Guantes para lavar,Hogar y Cocina,3.50,2.20,6,Delivery,real
-8,2026-10-10 14:33:54,Saturday,1,41,2,1,Sede Puente Piedra (Principal),1,Guantes para lavar,Hogar y Cocina,3.50,2.20,3,Recojo en Tienda,real
-9,2026-10-10 14:37:57,Saturday,1,41,2,1,Sede Puente Piedra (Principal),3,Coladores,Hogar y Cocina,3.00,1.95,4,Recojo en Tienda,real
-11,2026-10-10 17:19:46,Saturday,1,41,2,1,Sede Puente Piedra (Principal),10,Aromatizantes,Hogar y Cocina,4.50,2.90,21,Recojo en Tienda,real
-12,2026-10-10 17:21:51,Saturday,1,41,2,2,Sede Los Olivos,10,Aromatizantes,Hogar y Cocina,4.50,2.90,20,Recojo en Tienda,real
-13,2026-10-11 14:36:01,Sunday,1,41,2,1,Sede Puente Piedra (Principal),1,Guantes para lavar,Hogar y Cocina,3.50,2.20,6,Delivery,real
-14,2026-10-11 20:02:18,Sunday,1,41,2,5,Sede Comas - Collique,3,Coladores,Hogar y Cocina,3.00,1.95,7,Delivery,real
-15,2026-10-11 20:02:48,Sunday,1,41,2,5,Sede Comas - Collique,3,Coladores,Hogar y Cocina,3.00,1.95,7,Delivery,real
-16,2026-10-12 01:15:30,Monday,0,42,2,1,Sede Puente Piedra (Principal),39,Perfumes,Belleza y Cuidado Personal,5.00,3.25,4,Delivery,real
-17,2026-10-12 09:54:23,Monday,0,42,2,1,Sede Puente Piedra (Principal),1,Guantes para lavar,Hogar y Cocina,3.50,2.20,6,Recojo en Tienda,real
+1,2026-10-06 19:30:00,Tuesday,0,41,1,1,"Sede Puente Piedra (Principal)",1,"Guantes para lavar","Hogar y Cocina",3.50,2.20,10,"Recojo en Tienda",real
+1,2026-10-06 19:30:00,Tuesday,0,41,1,1,"Sede Puente Piedra (Principal)",2,"Jarras de vidrio","Hogar y Cocina",7.50,4.88,6,"Recojo en Tienda",real
+1,2026-10-06 19:30:00,Tuesday,0,41,1,1,"Sede Puente Piedra (Principal)",6,"Perchero multiusos","Hogar y Cocina",10.00,0.98,2,"Recojo en Tienda",real
+2,2026-10-07 21:15:00,Wednesday,0,41,1,2,"Sede Los Olivos",17,"Cartera multiusos","Moda y Accesorios",18.00,11.70,10,"Delivery",real
+3,2026-10-08 16:20:00,Thursday,0,41,2,1,"Sede Puente Piedra (Principal)",17,"Cartera multiusos","Moda y Accesorios",18.00,11.70,2,"Recojo en Tienda",real
+3,2026-10-08 16:20:00,Thursday,0,41,2,1,"Sede Puente Piedra (Principal)",11,"Mini joyero de cuero","Belleza y Cuidado Personal",9.00,5.85,2,"Recojo en Tienda",real
+3,2026-10-08 16:20:00,Thursday,0,41,2,1,"Sede Puente Piedra (Principal)",2,"Jarras de vidrio","Hogar y Cocina",1.00,4.88,1,"Recojo en Tienda",real
+11,2026-10-10 22:19:46,Saturday,1,41,2,1,"Sede Puente Piedra (Principal)",10,"Aromatizantes","Hogar y Cocina",4.50,2.90,21,"Recojo en Tienda",real
+12,2026-10-10 22:21:51,Saturday,1,41,2,2,"Sede Los Olivos",10,"Aromatizantes","Hogar y Cocina",4.50,2.90,20,"Recojo en Tienda",real
+13,2026-10-11 19:36:01,Sunday,1,41,2,1,"Sede Puente Piedra (Principal)",1,"Guantes para lavar","Hogar y Cocina",3.50,2.20,6,"Delivery",real
+14,2026-10-12 01:02:18,Monday,0,42,2,5,"Sede Comas - Collique",3,"Coladores","Hogar y Cocina",3.00,1.95,7,"Delivery",real
+15,2026-10-12 01:02:48,Monday,0,42,2,5,"Sede Comas - Collique",3,"Coladores","Hogar y Cocina",3.00,1.95,7,"Delivery",real
+16,2026-10-12 06:15:30,Monday,0,42,2,1,"Sede Puente Piedra (Principal)",39,"Perfumes","Belleza y Cuidado Personal",5.00,3.25,4,"Delivery",real
+17,2026-10-12 14:54:23,Monday,0,42,2,1,"Sede Puente Piedra (Principal)",1,"Guantes para lavar","Hogar y Cocina",3.50,2.20,6,"Recojo en Tienda",real
+23,2026-10-13 15:43:13,Tuesday,0,42,2,1,"Sede Puente Piedra (Principal)",7,"Papel higiénico Sel Radiante","Útiles y Papelería",1.50,0.95,1,"Recojo en Tienda",real
+25,2026-10-13 14:34:23,Tuesday,0,42,2,3,"Sede Los Olivos - Villasol",29,"Pañuelos Desechables","Útiles y Papelería",1.20,0.78,2,"Recojo en Tienda",real
+27,2026-10-13 17:30:46,Tuesday,0,42,2,2,"Sede Los Olivos",45,"Cartuchera de perrito","Juguetería y Niños",13.00,8.45,1,"Recojo en Tienda",real
+28,2026-10-13 18:32:58,Tuesday,0,42,2,1,"Sede Puente Piedra (Principal)",39,"Perfumes","Belleza y Cuidado Personal",5.00,3.25,1,"Recojo en Tienda",real
+28,2026-10-13 18:32:58,Tuesday,0,42,2,1,"Sede Puente Piedra (Principal)",6,"Perchero multiusos","Hogar y Cocina",10.00,0.98,1,"Recojo en Tienda",real
+28,2026-10-13 18:32:58,Tuesday,0,42,2,1,"Sede Puente Piedra (Principal)",31,"Secadora de cabello","Belleza y Cuidado Personal",13.00,8.45,1,"Recojo en Tienda",real
+34,2026-10-13 23:45:41,Tuesday,0,42,2,5,"Sede Comas - Collique",31,"Secadora de cabello","Belleza y Cuidado Personal",13.00,8.45,2,"Recojo en Tienda",real
+50,2026-10-13 16:07:31,Tuesday,0,42,2,5,"Sede Comas - Collique",3,"Coladores","Hogar y Cocina",3.00,1.95,1,"Recojo en Tienda",real
+50,2026-10-13 16:07:31,Tuesday,0,42,2,5,"Sede Comas - Collique",34,"Afeitadoras","Belleza y Cuidado Personal",3.00,1.95,1,"Recojo en Tienda",real
+54,2026-10-13 20:23:34,Tuesday,0,42,2,3,"Sede Los Olivos - Villasol",15,"Llavero panda","Moda y Accesorios",2.00,1.30,1,"Recojo en Tienda",real
+57,2026-10-13 17:07:12,Tuesday,0,42,2,5,"Sede Comas - Collique",20,"Almohada de cuello","Novedades y Temporada",6.00,3.90,1,"Delivery",real
+57,2026-10-13 17:07:12,Tuesday,0,42,2,5,"Sede Comas - Collique",49,"Esponjas de Maquillaje","Belleza y Cuidado Personal",2.50,1.63,1,"Delivery",real
+59,2026-10-13 18:35:31,Tuesday,0,42,2,1,"Sede Puente Piedra (Principal)",44,"Pantuflas","Moda y Accesorios",10.90,7.09,1,"Recojo en Tienda",real
+59,2026-10-13 18:35:31,Tuesday,0,42,2,1,"Sede Puente Piedra (Principal)",21,"Posavasos","Hogar y Cocina",1.00,0.65,1,"Recojo en Tienda",real
+59,2026-10-13 18:35:31,Tuesday,0,42,2,1,"Sede Puente Piedra (Principal)",26,"Set Policía","Juguetería y Niños",4.50,2.93,2,"Recojo en Tienda",real
+62,2026-10-14 00:30:06,Wednesday,0,42,2,4,"Sede Ventanilla - Pachacútec",22,"Exprimidor de limón","Hogar y Cocina",2.00,1.30,1,"Recojo en Tienda",real
+62,2026-10-14 00:30:06,Wednesday,0,42,2,4,"Sede Ventanilla - Pachacútec",30,"Dispensador","Belleza y Cuidado Personal",3.50,2.27,1,"Recojo en Tienda",real
+70,2026-10-15 01:34:27,Thursday,0,42,3,3,"Sede Los Olivos - Villasol",49,"Esponjas de Maquillaje","Belleza y Cuidado Personal",2.50,1.63,1,"Delivery",real
+70,2026-10-15 01:34:27,Thursday,0,42,3,3,"Sede Los Olivos - Villasol",40,"Taper de Vidrio","Hogar y Cocina",11.00,7.15,1,"Delivery",real
+96,2026-10-14 14:17:22,Wednesday,0,42,2,3,"Sede Los Olivos - Villasol",10,"Aromatizantes","Hogar y Cocina",4.50,2.90,2,"Recojo en Tienda",real
+96,2026-10-14 14:17:22,Wednesday,0,42,2,3,"Sede Los Olivos - Villasol",4,"Jarra 1.5 Litros","Hogar y Cocina",7.50,4.88,1,"Recojo en Tienda",real
+96,2026-10-14 14:17:22,Wednesday,0,42,2,3,"Sede Los Olivos - Villasol",13,"Cepillos de pestañas","Belleza y Cuidado Personal",3.00,1.95,1,"Recojo en Tienda",real
+100,2026-10-14 22:21:18,Wednesday,0,42,2,1,"Sede Puente Piedra (Principal)",34,"Afeitadoras","Belleza y Cuidado Personal",3.00,1.95,1,"Recojo en Tienda",real
+103,2026-10-14 15:06:23,Wednesday,0,42,2,2,"Sede Los Olivos",6,"Perchero multiusos","Hogar y Cocina",10.00,0.98,2,"Recojo en Tienda",real
+115,2026-10-15 17:35:55,Thursday,0,42,3,2,"Sede Los Olivos",49,"Esponjas de Maquillaje","Belleza y Cuidado Personal",2.50,1.63,1,"Delivery",real
+115,2026-10-15 17:35:55,Thursday,0,42,3,2,"Sede Los Olivos",42,"Camión de Construcción","Hogar y Cocina",22.50,14.63,1,"Delivery",real
+121,2026-10-15 14:00:44,Thursday,0,42,3,5,"Sede Comas - Collique",22,"Exprimidor de limón","Hogar y Cocina",2.00,1.30,2,"Recojo en Tienda",real
+121,2026-10-15 14:00:44,Thursday,0,42,3,5,"Sede Comas - Collique",33,"Set de Raqueta","Juguetería y Niños",4.50,2.93,1,"Recojo en Tienda",real
+123,2026-10-16 00:38:30,Friday,0,42,3,2,"Sede Los Olivos",10,"Aromatizantes","Hogar y Cocina",4.50,2.90,1,"Recojo en Tienda",real
+124,2026-10-15 23:10:44,Thursday,0,42,3,1,"Sede Puente Piedra (Principal)",42,"Camión de Construcción","Hogar y Cocina",22.50,14.63,2,"Recojo en Tienda",real
+144,2026-10-15 23:02:22,Thursday,0,42,3,2,"Sede Los Olivos",12,"Cafetera de vidrio","Hogar y Cocina",7.50,4.85,2,"Recojo en Tienda",real
+144,2026-10-15 23:02:22,Thursday,0,42,3,2,"Sede Los Olivos",7,"Papel higiénico Sel Radiante","Útiles y Papelería",1.50,0.95,1,"Recojo en Tienda",real
+145,2026-10-15 16:39:35,Thursday,0,42,3,1,"Sede Puente Piedra (Principal)",4,"Jarra 1.5 Litros","Hogar y Cocina",7.50,4.88,1,"Recojo en Tienda",real
+145,2026-10-15 16:39:35,Thursday,0,42,3,1,"Sede Puente Piedra (Principal)",6,"Perchero multiusos","Hogar y Cocina",10.00,0.98,1,"Recojo en Tienda",real
+145,2026-10-15 16:39:35,Thursday,0,42,3,1,"Sede Puente Piedra (Principal)",35,"Boleria de Vidrio","Hogar y Cocina",14.00,9.10,1,"Recojo en Tienda",real
+153,2026-10-16 20:10:01,Friday,0,42,3,1,"Sede Puente Piedra (Principal)",17,"Cartera multiusos","Moda y Accesorios",18.00,11.70,1,"Delivery",real
+153,2026-10-16 20:10:01,Friday,0,42,3,1,"Sede Puente Piedra (Principal)",39,"Perfumes","Belleza y Cuidado Personal",5.00,3.25,1,"Delivery",real
+157,2026-10-16 17:06:11,Friday,0,42,3,5,"Sede Comas - Collique",26,"Set Policía","Juguetería y Niños",4.50,2.93,1,"Recojo en Tienda",real
+167,2026-10-16 19:22:31,Friday,0,42,3,4,"Sede Ventanilla - Pachacútec",40,"Taper de Vidrio","Hogar y Cocina",11.00,7.15,1,"Recojo en Tienda",real
+167,2026-10-16 19:22:31,Friday,0,42,3,4,"Sede Ventanilla - Pachacútec",11,"Mini joyero de cuero","Belleza y Cuidado Personal",9.00,5.85,2,"Recojo en Tienda",real
+168,2026-10-16 15:50:54,Friday,0,42,3,4,"Sede Ventanilla - Pachacútec",12,"Cafetera de vidrio","Hogar y Cocina",7.50,4.85,1,"Recojo en Tienda",real
+168,2026-10-16 15:50:54,Friday,0,42,3,4,"Sede Ventanilla - Pachacútec",20,"Almohada de cuello","Novedades y Temporada",6.00,3.90,1,"Recojo en Tienda",real
+168,2026-10-16 15:50:54,Friday,0,42,3,4,"Sede Ventanilla - Pachacútec",31,"Secadora de cabello","Belleza y Cuidado Personal",13.00,8.45,2,"Recojo en Tienda",real
+183,2026-10-16 18:04:37,Friday,0,42,3,3,"Sede Los Olivos - Villasol",25,"Alcancía","Novedades y Temporada",9.00,5.85,1,"Recojo en Tienda",real
+183,2026-10-16 18:04:37,Friday,0,42,3,3,"Sede Los Olivos - Villasol",28,"Máscara de Haloween","Novedades y Temporada",9.00,5.85,2,"Recojo en Tienda",real
+184,2026-10-16 14:56:52,Friday,0,42,3,3,"Sede Los Olivos - Villasol",4,"Jarra 1.5 Litros","Hogar y Cocina",7.50,4.88,1,"Recojo en Tienda",real
+184,2026-10-16 14:56:52,Friday,0,42,3,3,"Sede Los Olivos - Villasol",22,"Exprimidor de limón","Hogar y Cocina",2.00,1.30,2,"Recojo en Tienda",real
+192,2026-10-16 20:49:35,Friday,0,42,3,5,"Sede Comas - Collique",21,"Posavasos","Hogar y Cocina",1.00,0.65,1,"Recojo en Tienda",real
+192,2026-10-16 20:49:35,Friday,0,42,3,5,"Sede Comas - Collique",40,"Taper de Vidrio","Hogar y Cocina",11.00,7.15,1,"Recojo en Tienda",real
+199,2026-10-17 20:33:41,Saturday,1,42,3,1,"Sede Puente Piedra (Principal)",42,"Camión de Construcción","Hogar y Cocina",22.50,14.63,1,"Recojo en Tienda",real
+206,2026-10-18 01:01:54,Sunday,1,42,3,3,"Sede Los Olivos - Villasol",38,"Set de Repostería","Hogar y Cocina",6.00,3.90,1,"Recojo en Tienda",real
+208,2026-10-18 00:51:07,Sunday,1,42,3,1,"Sede Puente Piedra (Principal)",43,"Esponja Multiuso","Hogar y Cocina",1.50,0.98,2,"Recojo en Tienda",real
+209,2026-10-17 22:11:47,Saturday,1,42,3,1,"Sede Puente Piedra (Principal)",8,"Banquito","Hogar y Cocina",5.50,3.55,3,"Delivery",real
+217,2026-10-18 01:24:09,Sunday,1,42,3,1,"Sede Puente Piedra (Principal)",41,"Plato Decorativo","Hogar y Cocina",3.00,1.95,2,"Delivery",real
+217,2026-10-18 01:24:09,Sunday,1,42,3,1,"Sede Puente Piedra (Principal)",13,"Cepillos de pestañas","Belleza y Cuidado Personal",3.00,1.95,1,"Delivery",real
+223,2026-10-17 16:10:02,Saturday,1,42,3,5,"Sede Comas - Collique",32,"Set de Rescate","Juguetería y Niños",12.00,7.80,1,"Recojo en Tienda",real
+223,2026-10-17 16:10:02,Saturday,1,42,3,5,"Sede Comas - Collique",25,"Alcancía","Novedades y Temporada",9.00,5.85,1,"Recojo en Tienda",real
+223,2026-10-17 16:10:02,Saturday,1,42,3,5,"Sede Comas - Collique",39,"Perfumes","Belleza y Cuidado Personal",5.00,3.25,1,"Recojo en Tienda",real
+238,2026-10-17 18:40:08,Saturday,1,42,3,2,"Sede Los Olivos",12,"Cafetera de vidrio","Hogar y Cocina",7.50,4.85,1,"Recojo en Tienda",real
+240,2026-10-18 00:34:42,Sunday,1,42,3,1,"Sede Puente Piedra (Principal)",1,"Guantes para lavar","Hogar y Cocina",3.50,2.20,2,"Recojo en Tienda",real
+240,2026-10-18 00:34:42,Sunday,1,42,3,1,"Sede Puente Piedra (Principal)",42,"Camión de Construcción","Hogar y Cocina",22.50,14.63,2,"Recojo en Tienda",real
+253,2026-10-17 17:45:23,Saturday,1,42,3,2,"Sede Los Olivos",38,"Set de Repostería","Hogar y Cocina",6.00,3.90,1,"Recojo en Tienda",real
+253,2026-10-17 17:45:23,Saturday,1,42,3,2,"Sede Los Olivos",1,"Guantes para lavar","Hogar y Cocina",3.50,2.20,1,"Recojo en Tienda",real
+253,2026-10-17 17:45:23,Saturday,1,42,3,2,"Sede Los Olivos",21,"Posavasos","Hogar y Cocina",1.00,0.65,2,"Recojo en Tienda",real
+258,2026-10-18 23:38:30,Sunday,1,42,3,5,"Sede Comas - Collique",31,"Secadora de cabello","Belleza y Cuidado Personal",13.00,8.45,1,"Recojo en Tienda",real
+267,2026-10-19 00:22:00,Monday,0,43,3,2,"Sede Los Olivos",11,"Mini joyero de cuero","Belleza y Cuidado Personal",9.00,5.85,2,"Recojo en Tienda",real
+292,2026-10-19 01:52:29,Monday,0,43,3,2,"Sede Los Olivos",4,"Jarra 1.5 Litros","Hogar y Cocina",7.50,4.88,2,"Recojo en Tienda",real
+292,2026-10-19 01:52:29,Monday,0,43,3,2,"Sede Los Olivos",31,"Secadora de cabello","Belleza y Cuidado Personal",13.00,8.45,2,"Recojo en Tienda",real
+292,2026-10-19 01:52:29,Monday,0,43,3,2,"Sede Los Olivos",28,"Máscara de Haloween","Novedades y Temporada",9.00,5.85,1,"Recojo en Tienda",real
+300,2026-10-18 18:46:39,Sunday,1,42,3,4,"Sede Ventanilla - Pachacútec",6,"Perchero multiusos","Hogar y Cocina",10.00,0.98,1,"Recojo en Tienda",real
+313,2026-10-18 17:44:47,Sunday,1,42,3,3,"Sede Los Olivos - Villasol",29,"Pañuelos Desechables","Útiles y Papelería",1.20,0.78,1,"Recojo en Tienda",real
+313,2026-10-18 17:44:47,Sunday,1,42,3,3,"Sede Los Olivos - Villasol",31,"Secadora de cabello","Belleza y Cuidado Personal",13.00,8.45,1,"Recojo en Tienda",real
+314,2026-10-18 20:29:24,Sunday,1,42,3,2,"Sede Los Olivos",31,"Secadora de cabello","Belleza y Cuidado Personal",13.00,8.45,1,"Delivery",real
+321,2026-10-19 15:41:43,Monday,0,43,3,4,"Sede Ventanilla - Pachacútec",6,"Perchero multiusos","Hogar y Cocina",10.00,0.98,1,"Delivery",real
+326,2026-10-19 16:07:18,Monday,0,43,3,4,"Sede Ventanilla - Pachacútec",35,"Boleria de Vidrio","Hogar y Cocina",14.00,9.10,2,"Recojo en Tienda",real
+326,2026-10-19 16:07:18,Monday,0,43,3,4,"Sede Ventanilla - Pachacútec",11,"Mini joyero de cuero","Belleza y Cuidado Personal",9.00,5.85,1,"Recojo en Tienda",real
+327,2026-10-19 19:07:08,Monday,0,43,3,5,"Sede Comas - Collique",9,"Lanza confeti bombarda","Juguetería y Niños",4.00,2.60,3,"Recojo en Tienda",real
+327,2026-10-19 19:07:08,Monday,0,43,3,5,"Sede Comas - Collique",17,"Cartera multiusos","Moda y Accesorios",18.00,11.70,2,"Recojo en Tienda",real
+327,2026-10-19 19:07:08,Monday,0,43,3,5,"Sede Comas - Collique",32,"Set de Rescate","Juguetería y Niños",12.00,7.80,1,"Recojo en Tienda",real
+330,2026-10-19 16:27:47,Monday,0,43,3,1,"Sede Puente Piedra (Principal)",38,"Set de Repostería","Hogar y Cocina",6.00,3.90,1,"Recojo en Tienda",real
+330,2026-10-19 16:27:47,Monday,0,43,3,1,"Sede Puente Piedra (Principal)",9,"Lanza confeti bombarda","Juguetería y Niños",4.00,2.60,1,"Recojo en Tienda",real
+331,2026-10-19 20:38:23,Monday,0,43,3,1,"Sede Puente Piedra (Principal)",14,"Jarra de vidrio 750 ml","Hogar y Cocina",6.00,3.90,1,"Recojo en Tienda",real
+339,2026-10-19 19:19:27,Monday,0,43,3,2,"Sede Los Olivos",33,"Set de Raqueta","Juguetería y Niños",4.50,2.93,2,"Recojo en Tienda",real
+340,2026-10-19 14:42:54,Monday,0,43,3,5,"Sede Comas - Collique",41,"Plato Decorativo","Hogar y Cocina",3.00,1.95,1,"Recojo en Tienda",real
+340,2026-10-19 14:42:54,Monday,0,43,3,5,"Sede Comas - Collique",45,"Cartuchera de perrito","Juguetería y Niños",13.00,8.45,1,"Recojo en Tienda",real
+341,2026-10-19 18:05:52,Monday,0,43,3,4,"Sede Ventanilla - Pachacútec",7,"Papel higiénico Sel Radiante","Útiles y Papelería",1.50,0.95,2,"Recojo en Tienda",real
+341,2026-10-19 18:05:52,Monday,0,43,3,4,"Sede Ventanilla - Pachacútec",43,"Esponja Multiuso","Hogar y Cocina",1.50,0.98,2,"Recojo en Tienda",real
+341,2026-10-19 18:05:52,Monday,0,43,3,4,"Sede Ventanilla - Pachacútec",27,"Perchero de pared","Hogar y Cocina",1.20,0.78,2,"Recojo en Tienda",real
+346,2026-10-19 23:31:35,Monday,0,43,3,1,"Sede Puente Piedra (Principal)",49,"Esponjas de Maquillaje","Belleza y Cuidado Personal",2.50,1.63,1,"Recojo en Tienda",real
+346,2026-10-19 23:31:35,Monday,0,43,3,1,"Sede Puente Piedra (Principal)",43,"Esponja Multiuso","Hogar y Cocina",1.50,0.98,1,"Recojo en Tienda",real
+346,2026-10-19 23:31:35,Monday,0,43,3,1,"Sede Puente Piedra (Principal)",28,"Máscara de Haloween","Novedades y Temporada",9.00,5.85,1,"Recojo en Tienda",real
+360,2026-10-21 01:44:01,Wednesday,0,43,3,4,"Sede Ventanilla - Pachacútec",49,"Esponjas de Maquillaje","Belleza y Cuidado Personal",2.50,1.63,2,"Recojo en Tienda",real
+374,2026-10-20 22:15:20,Tuesday,0,43,3,1,"Sede Puente Piedra (Principal)",25,"Alcancía","Novedades y Temporada",9.00,5.85,1,"Recojo en Tienda",real
+375,2026-10-20 20:51:01,Tuesday,0,43,3,3,"Sede Los Olivos - Villasol",19,"Lonchera infantil","Útiles y Papelería",3.00,1.95,1,"Recojo en Tienda",real
+375,2026-10-20 20:51:01,Tuesday,0,43,3,3,"Sede Los Olivos - Villasol",3,"Coladores","Hogar y Cocina",3.00,1.95,1,"Recojo en Tienda",real
+377,2026-10-20 21:08:44,Tuesday,0,43,3,2,"Sede Los Olivos",20,"Almohada de cuello","Novedades y Temporada",6.00,3.90,1,"Delivery",real
+381,2026-10-20 20:40:34,Tuesday,0,43,3,3,"Sede Los Olivos - Villasol",31,"Secadora de cabello","Belleza y Cuidado Personal",13.00,8.45,1,"Recojo en Tienda",real
+404,2026-10-21 15:38:02,Wednesday,0,43,3,4,"Sede Ventanilla - Pachacútec",17,"Cartera multiusos","Moda y Accesorios",18.00,11.70,1,"Delivery",real
+408,2026-10-22 01:12:16,Thursday,0,43,4,3,"Sede Los Olivos - Villasol",46,"Morral Deportivo","Moda y Accesorios",17.00,11.05,1,"Delivery",real
+417,2026-10-21 21:54:49,Wednesday,0,43,3,3,"Sede Los Olivos - Villasol",19,"Lonchera infantil","Útiles y Papelería",3.00,1.95,1,"Delivery",real
+417,2026-10-21 21:54:49,Wednesday,0,43,3,3,"Sede Los Olivos - Villasol",29,"Pañuelos Desechables","Útiles y Papelería",1.20,0.78,1,"Delivery",real
+418,2026-10-21 14:30:46,Wednesday,0,43,3,3,"Sede Los Olivos - Villasol",32,"Set de Rescate","Juguetería y Niños",12.00,7.80,1,"Recojo en Tienda",real
+423,2026-10-22 00:39:48,Thursday,0,43,4,5,"Sede Comas - Collique",9,"Lanza confeti bombarda","Juguetería y Niños",4.00,2.60,1,"Recojo en Tienda",real
+423,2026-10-22 00:39:48,Thursday,0,43,4,5,"Sede Comas - Collique",15,"Llavero panda","Moda y Accesorios",2.00,1.30,1,"Recojo en Tienda",real
+425,2026-10-21 19:51:32,Wednesday,0,43,3,2,"Sede Los Olivos",18,"Llavero de cachorro","Moda y Accesorios",7.00,4.55,1,"Recojo en Tienda",real
+428,2026-10-21 19:18:25,Wednesday,0,43,3,3,"Sede Los Olivos - Villasol",28,"Máscara de Haloween","Novedades y Temporada",9.00,5.85,1,"Recojo en Tienda",real
+446,2026-10-22 22:32:53,Thursday,0,43,4,5,"Sede Comas - Collique",30,"Dispensador","Belleza y Cuidado Personal",3.50,2.27,1,"Recojo en Tienda",real
+449,2026-10-22 19:42:41,Thursday,0,43,4,3,"Sede Los Olivos - Villasol",45,"Cartuchera de perrito","Juguetería y Niños",13.00,8.45,1,"Recojo en Tienda",real
+449,2026-10-22 19:42:41,Thursday,0,43,4,3,"Sede Los Olivos - Villasol",40,"Taper de Vidrio","Hogar y Cocina",11.00,7.15,2,"Recojo en Tienda",real
+449,2026-10-22 19:42:41,Thursday,0,43,4,3,"Sede Los Olivos - Villasol",44,"Pantuflas","Moda y Accesorios",10.90,7.09,1,"Recojo en Tienda",real
+463,2026-10-22 20:09:18,Thursday,0,43,4,1,"Sede Puente Piedra (Principal)",22,"Exprimidor de limón","Hogar y Cocina",2.00,1.30,1,"Recojo en Tienda",real
+466,2026-10-22 14:55:51,Thursday,0,43,4,3,"Sede Los Olivos - Villasol",43,"Esponja Multiuso","Hogar y Cocina",1.50,0.98,1,"Recojo en Tienda",real
+466,2026-10-22 14:55:51,Thursday,0,43,4,3,"Sede Los Olivos - Villasol",48,"Diadema rosa","Belleza y Cuidado Personal",7.50,4.88,1,"Recojo en Tienda",real
+468,2026-10-22 15:42:51,Thursday,0,43,4,4,"Sede Ventanilla - Pachacútec",44,"Pantuflas","Moda y Accesorios",10.90,7.09,1,"Delivery",real
+472,2026-10-22 23:21:48,Thursday,0,43,4,5,"Sede Comas - Collique",27,"Perchero de pared","Hogar y Cocina",1.20,0.78,1,"Delivery",real
+475,2026-10-22 22:07:12,Thursday,0,43,4,1,"Sede Puente Piedra (Principal)",39,"Perfumes","Belleza y Cuidado Personal",5.00,3.25,1,"Recojo en Tienda",real
+484,2026-10-23 17:24:12,Friday,0,43,4,2,"Sede Los Olivos",6,"Perchero multiusos","Hogar y Cocina",10.00,0.98,1,"Recojo en Tienda",real
+488,2026-10-24 00:21:30,Saturday,1,43,4,1,"Sede Puente Piedra (Principal)",38,"Set de Repostería","Hogar y Cocina",6.00,3.90,1,"Recojo en Tienda",real
+490,2026-10-23 19:38:23,Friday,0,43,4,1,"Sede Puente Piedra (Principal)",4,"Jarra 1.5 Litros","Hogar y Cocina",7.50,4.88,1,"Delivery",real
+490,2026-10-23 19:38:23,Friday,0,43,4,1,"Sede Puente Piedra (Principal)",6,"Perchero multiusos","Hogar y Cocina",10.00,0.98,1,"Delivery",real
+491,2026-10-23 17:11:12,Friday,0,43,4,5,"Sede Comas - Collique",33,"Set de Raqueta","Juguetería y Niños",4.50,2.93,1,"Recojo en Tienda",real
+491,2026-10-23 17:11:12,Friday,0,43,4,5,"Sede Comas - Collique",28,"Máscara de Haloween","Novedades y Temporada",9.00,5.85,1,"Recojo en Tienda",real
+496,2026-10-23 19:52:00,Friday,0,43,4,1,"Sede Puente Piedra (Principal)",46,"Morral Deportivo","Moda y Accesorios",17.00,11.05,2,"Recojo en Tienda",real
+496,2026-10-23 19:52:00,Friday,0,43,4,1,"Sede Puente Piedra (Principal)",7,"Papel higiénico Sel Radiante","Útiles y Papelería",1.50,0.95,1,"Recojo en Tienda",real
+498,2026-10-24 01:00:03,Saturday,1,43,4,3,"Sede Los Olivos - Villasol",27,"Perchero de pared","Hogar y Cocina",1.20,0.78,1,"Recojo en Tienda",real
+506,2026-10-23 22:35:33,Friday,0,43,4,2,"Sede Los Olivos",14,"Jarra de vidrio 750 ml","Hogar y Cocina",6.00,3.90,1,"Recojo en Tienda",real
+506,2026-10-23 22:35:33,Friday,0,43,4,2,"Sede Los Olivos",5,"Collar para gato","Novedades y Temporada",1.00,0.65,1,"Recojo en Tienda",real
+507,2026-10-23 15:26:59,Friday,0,43,4,1,"Sede Puente Piedra (Principal)",3,"Coladores","Hogar y Cocina",3.00,1.95,2,"Recojo en Tienda",real
+508,2026-10-23 14:54:01,Friday,0,43,4,1,"Sede Puente Piedra (Principal)",4,"Jarra 1.5 Litros","Hogar y Cocina",7.50,4.88,2,"Recojo en Tienda",real
+535,2026-10-24 17:56:34,Saturday,1,43,4,4,"Sede Ventanilla - Pachacútec",27,"Perchero de pared","Hogar y Cocina",1.20,0.78,1,"Delivery",real
+540,2026-10-24 17:21:34,Saturday,1,43,4,1,"Sede Puente Piedra (Principal)",16,"Porta cubiertos","Hogar y Cocina",6.00,3.90,1,"Recojo en Tienda",real
+540,2026-10-24 17:21:34,Saturday,1,43,4,1,"Sede Puente Piedra (Principal)",33,"Set de Raqueta","Juguetería y Niños",4.50,2.93,1,"Recojo en Tienda",real
+542,2026-10-24 14:06:44,Saturday,1,43,4,2,"Sede Los Olivos",18,"Llavero de cachorro","Moda y Accesorios",7.00,4.55,1,"Recojo en Tienda",real
+562,2026-10-24 16:42:59,Saturday,1,43,4,1,"Sede Puente Piedra (Principal)",48,"Diadema rosa","Belleza y Cuidado Personal",7.50,4.88,1,"Recojo en Tienda",real
+568,2026-10-24 16:26:20,Saturday,1,43,4,2,"Sede Los Olivos",27,"Perchero de pared","Hogar y Cocina",1.20,0.78,1,"Recojo en Tienda",real
+583,2026-10-25 00:22:54,Sunday,1,43,4,3,"Sede Los Olivos - Villasol",27,"Perchero de pared","Hogar y Cocina",1.20,0.78,1,"Recojo en Tienda",real
+595,2026-10-25 16:12:46,Sunday,1,43,4,3,"Sede Los Olivos - Villasol",22,"Exprimidor de limón","Hogar y Cocina",2.00,1.30,1,"Recojo en Tienda",real
+596,2026-10-25 16:51:39,Sunday,1,43,4,1,"Sede Puente Piedra (Principal)",38,"Set de Repostería","Hogar y Cocina",6.00,3.90,1,"Recojo en Tienda",real
+596,2026-10-25 16:51:39,Sunday,1,43,4,1,"Sede Puente Piedra (Principal)",5,"Collar para gato","Novedades y Temporada",1.00,0.65,1,"Recojo en Tienda",real
+602,2026-10-25 17:32:22,Sunday,1,43,4,4,"Sede Ventanilla - Pachacútec",45,"Cartuchera de perrito","Juguetería y Niños",13.00,8.45,1,"Delivery",real
+605,2026-10-26 01:37:32,Monday,0,44,4,2,"Sede Los Olivos",5,"Collar para gato","Novedades y Temporada",1.00,0.65,1,"Recojo en Tienda",real
+605,2026-10-26 01:37:32,Monday,0,44,4,2,"Sede Los Olivos",6,"Perchero multiusos","Hogar y Cocina",10.00,0.98,1,"Recojo en Tienda",real
+605,2026-10-26 01:37:32,Monday,0,44,4,2,"Sede Los Olivos",38,"Set de Repostería","Hogar y Cocina",6.00,3.90,1,"Recojo en Tienda",real
+615,2026-10-25 22:00:10,Sunday,1,43,4,1,"Sede Puente Piedra (Principal)",21,"Posavasos","Hogar y Cocina",1.00,0.65,1,"Recojo en Tienda",real
+618,2026-10-25 18:17:01,Sunday,1,43,4,5,"Sede Comas - Collique",3,"Coladores","Hogar y Cocina",3.00,1.95,2,"Delivery",real
+618,2026-10-25 18:17:01,Sunday,1,43,4,5,"Sede Comas - Collique",49,"Esponjas de Maquillaje","Belleza y Cuidado Personal",2.50,1.63,2,"Delivery",real
+621,2026-10-25 21:20:34,Sunday,1,43,4,1,"Sede Puente Piedra (Principal)",1,"Guantes para lavar","Hogar y Cocina",3.50,2.20,1,"Delivery",real
+621,2026-10-25 21:20:34,Sunday,1,43,4,1,"Sede Puente Piedra (Principal)",49,"Esponjas de Maquillaje","Belleza y Cuidado Personal",2.50,1.63,1,"Delivery",real
+625,2026-10-25 16:12:27,Sunday,1,43,4,2,"Sede Los Olivos",44,"Pantuflas","Moda y Accesorios",10.90,7.09,1,"Recojo en Tienda",real
+625,2026-10-25 16:12:27,Sunday,1,43,4,2,"Sede Los Olivos",48,"Diadema rosa","Belleza y Cuidado Personal",7.50,4.88,2,"Recojo en Tienda",real
+628,2026-10-25 20:51:17,Sunday,1,43,4,2,"Sede Los Olivos",21,"Posavasos","Hogar y Cocina",1.00,0.65,1,"Recojo en Tienda",real
+631,2026-10-25 14:44:41,Sunday,1,43,4,3,"Sede Los Olivos - Villasol",42,"Camión de Construcción","Hogar y Cocina",22.50,14.63,1,"Recojo en Tienda",real
+635,2026-10-25 18:56:35,Sunday,1,43,4,1,"Sede Puente Piedra (Principal)",4,"Jarra 1.5 Litros","Hogar y Cocina",7.50,4.88,1,"Recojo en Tienda",real
+636,2026-10-25 17:03:36,Sunday,1,43,4,1,"Sede Puente Piedra (Principal)",45,"Cartuchera de perrito","Juguetería y Niños",13.00,8.45,1,"Delivery",real
+637,2026-10-25 14:02:25,Sunday,1,43,4,4,"Sede Ventanilla - Pachacútec",26,"Set Policía","Juguetería y Niños",4.50,2.93,1,"Recojo en Tienda",real
+637,2026-10-25 14:02:25,Sunday,1,43,4,4,"Sede Ventanilla - Pachacútec",3,"Coladores","Hogar y Cocina",3.00,1.95,1,"Recojo en Tienda",real
+650,2026-10-26 17:22:02,Monday,0,44,4,3,"Sede Los Olivos - Villasol",22,"Exprimidor de limón","Hogar y Cocina",2.00,1.30,1,"Recojo en Tienda",real
+652,2026-10-26 17:42:26,Monday,0,44,4,3,"Sede Los Olivos - Villasol",30,"Dispensador","Belleza y Cuidado Personal",3.50,2.27,1,"Recojo en Tienda",real
+654,2026-10-27 01:16:41,Tuesday,0,44,4,1,"Sede Puente Piedra (Principal)",12,"Cafetera de vidrio","Hogar y Cocina",7.50,4.85,1,"Recojo en Tienda",real
+656,2026-10-26 14:47:07,Monday,0,44,4,5,"Sede Comas - Collique",49,"Esponjas de Maquillaje","Belleza y Cuidado Personal",2.50,1.63,1,"Recojo en Tienda",real
+656,2026-10-26 14:47:07,Monday,0,44,4,5,"Sede Comas - Collique",5,"Collar para gato","Novedades y Temporada",1.00,0.65,1,"Recojo en Tienda",real
+661,2026-10-27 00:25:58,Tuesday,0,44,4,2,"Sede Los Olivos",32,"Set de Rescate","Juguetería y Niños",12.00,7.80,1,"Recojo en Tienda",real
+691,2026-10-27 14:42:06,Tuesday,0,44,4,1,"Sede Puente Piedra (Principal)",42,"Camión de Construcción","Hogar y Cocina",22.50,14.63,1,"Recojo en Tienda",real
+691,2026-10-27 14:42:06,Tuesday,0,44,4,1,"Sede Puente Piedra (Principal)",39,"Perfumes","Belleza y Cuidado Personal",5.00,3.25,1,"Recojo en Tienda",real
+703,2026-10-27 23:49:02,Tuesday,0,44,4,3,"Sede Los Olivos - Villasol",31,"Secadora de cabello","Belleza y Cuidado Personal",13.00,8.45,2,"Delivery",real
+713,2026-10-27 23:29:39,Tuesday,0,44,4,2,"Sede Los Olivos",49,"Esponjas de Maquillaje","Belleza y Cuidado Personal",2.50,1.63,3,"Recojo en Tienda",real
+718,2026-10-27 16:47:57,Tuesday,0,44,4,2,"Sede Los Olivos",32,"Set de Rescate","Juguetería y Niños",12.00,7.80,2,"Recojo en Tienda",real
+719,2026-10-27 23:57:19,Tuesday,0,44,4,4,"Sede Ventanilla - Pachacútec",10,"Aromatizantes","Hogar y Cocina",4.50,2.90,1,"Recojo en Tienda",real
+719,2026-10-27 23:57:19,Tuesday,0,44,4,4,"Sede Ventanilla - Pachacútec",25,"Alcancía","Novedades y Temporada",9.00,5.85,2,"Recojo en Tienda",real
+723,2026-10-27 21:29:01,Tuesday,0,44,4,3,"Sede Los Olivos - Villasol",46,"Morral Deportivo","Moda y Accesorios",17.00,11.05,1,"Recojo en Tienda",real
+738,2026-10-28 20:43:46,Wednesday,0,44,4,1,"Sede Puente Piedra (Principal)",45,"Cartuchera de perrito","Juguetería y Niños",13.00,8.45,1,"Recojo en Tienda",real
+738,2026-10-28 20:43:46,Wednesday,0,44,4,1,"Sede Puente Piedra (Principal)",40,"Taper de Vidrio","Hogar y Cocina",11.00,7.15,1,"Recojo en Tienda",real
+745,2026-10-28 22:04:13,Wednesday,0,44,4,2,"Sede Los Olivos",8,"Banquito","Hogar y Cocina",5.50,3.55,1,"Recojo en Tienda",real
+753,2026-10-28 14:21:57,Wednesday,0,44,4,5,"Sede Comas - Collique",9,"Lanza confeti bombarda","Juguetería y Niños",4.00,2.60,1,"Recojo en Tienda",real
+753,2026-10-28 14:21:57,Wednesday,0,44,4,5,"Sede Comas - Collique",40,"Taper de Vidrio","Hogar y Cocina",11.00,7.15,1,"Recojo en Tienda",real
+753,2026-10-28 14:21:57,Wednesday,0,44,4,5,"Sede Comas - Collique",46,"Morral Deportivo","Moda y Accesorios",17.00,11.05,1,"Recojo en Tienda",real
+759,2026-10-28 18:05:11,Wednesday,0,44,4,4,"Sede Ventanilla - Pachacútec",25,"Alcancía","Novedades y Temporada",9.00,5.85,2,"Recojo en Tienda",real
+759,2026-10-28 18:05:11,Wednesday,0,44,4,4,"Sede Ventanilla - Pachacútec",32,"Set de Rescate","Juguetería y Niños",12.00,7.80,1,"Recojo en Tienda",real
+772,2026-10-29 00:51:55,Thursday,0,44,4,1,"Sede Puente Piedra (Principal)",1,"Guantes para lavar","Hogar y Cocina",3.50,2.20,1,"Recojo en Tienda",real
+774,2026-10-30 01:32:12,Friday,0,44,4,1,"Sede Puente Piedra (Principal)",45,"Cartuchera de perrito","Juguetería y Niños",13.00,8.45,1,"Recojo en Tienda",real
+774,2026-10-30 01:32:12,Friday,0,44,4,1,"Sede Puente Piedra (Principal)",48,"Diadema rosa","Belleza y Cuidado Personal",7.50,4.88,1,"Recojo en Tienda",real
+776,2026-10-29 19:31:02,Thursday,0,44,4,2,"Sede Los Olivos",25,"Alcancía","Novedades y Temporada",9.00,5.85,1,"Recojo en Tienda",real
+776,2026-10-29 19:31:02,Thursday,0,44,4,2,"Sede Los Olivos",24,"Set de Pistola de Policía","Juguetería y Niños",3.00,1.95,3,"Recojo en Tienda",real
+783,2026-10-29 16:07:05,Thursday,0,44,4,1,"Sede Puente Piedra (Principal)",11,"Mini joyero de cuero","Belleza y Cuidado Personal",9.00,5.85,3,"Recojo en Tienda",real
+794,2026-10-29 19:48:09,Thursday,0,44,4,4,"Sede Ventanilla - Pachacútec",30,"Dispensador","Belleza y Cuidado Personal",3.50,2.27,1,"Recojo en Tienda",real
+794,2026-10-29 19:48:09,Thursday,0,44,4,4,"Sede Ventanilla - Pachacútec",40,"Taper de Vidrio","Hogar y Cocina",11.00,7.15,3,"Recojo en Tienda",real
+809,2026-10-29 15:14:30,Thursday,0,44,4,5,"Sede Comas - Collique",13,"Cepillos de pestañas","Belleza y Cuidado Personal",3.00,1.95,1,"Delivery",real
+815,2026-10-30 15:28:05,Friday,0,44,4,1,"Sede Puente Piedra (Principal)",25,"Alcancía","Novedades y Temporada",9.00,5.85,2,"Recojo en Tienda",real
+820,2026-10-30 19:47:24,Friday,0,44,4,5,"Sede Comas - Collique",35,"Boleria de Vidrio","Hogar y Cocina",14.00,9.10,1,"Recojo en Tienda",real
+820,2026-10-30 19:47:24,Friday,0,44,4,5,"Sede Comas - Collique",40,"Taper de Vidrio","Hogar y Cocina",11.00,7.15,1,"Recojo en Tienda",real
+827,2026-10-30 21:00:32,Friday,0,44,4,1,"Sede Puente Piedra (Principal)",39,"Perfumes","Belleza y Cuidado Personal",5.00,3.25,1,"Recojo en Tienda",real
+833,2026-10-30 19:22:15,Friday,0,44,4,5,"Sede Comas - Collique",2,"Jarras de vidrio","Hogar y Cocina",7.50,4.88,1,"Delivery",real
+845,2026-10-30 20:23:20,Friday,0,44,4,4,"Sede Ventanilla - Pachacútec",10,"Aromatizantes","Hogar y Cocina",4.50,2.90,3,"Recojo en Tienda",real
+845,2026-10-30 20:23:20,Friday,0,44,4,4,"Sede Ventanilla - Pachacútec",11,"Mini joyero de cuero","Belleza y Cuidado Personal",9.00,5.85,2,"Recojo en Tienda",real
+845,2026-10-30 20:23:20,Friday,0,44,4,4,"Sede Ventanilla - Pachacútec",34,"Afeitadoras","Belleza y Cuidado Personal",3.00,1.95,1,"Recojo en Tienda",real
+848,2026-10-31 02:03:23,Saturday,1,44,4,5,"Sede Comas - Collique",3,"Coladores","Hogar y Cocina",3.00,1.95,1,"Delivery",real
+849,2026-10-30 20:01:34,Friday,0,44,4,5,"Sede Comas - Collique",32,"Set de Rescate","Juguetería y Niños",12.00,7.80,1,"Recojo en Tienda",real
+849,2026-10-30 20:01:34,Friday,0,44,4,5,"Sede Comas - Collique",9,"Lanza confeti bombarda","Juguetería y Niños",4.00,2.60,1,"Recojo en Tienda",real
+855,2026-10-31 19:14:58,Saturday,1,44,4,5,"Sede Comas - Collique",18,"Llavero de cachorro","Moda y Accesorios",7.00,4.55,1,"Recojo en Tienda",real
+856,2026-10-31 18:26:51,Saturday,1,44,4,2,"Sede Los Olivos",47,"Mantequillera","Hogar y Cocina",5.50,3.58,1,"Recojo en Tienda",real
+856,2026-10-31 18:26:51,Saturday,1,44,4,2,"Sede Los Olivos",8,"Banquito","Hogar y Cocina",5.50,3.55,1,"Recojo en Tienda",real
+856,2026-10-31 18:26:51,Saturday,1,44,4,2,"Sede Los Olivos",16,"Porta cubiertos","Hogar y Cocina",6.00,3.90,1,"Recojo en Tienda",real
+859,2026-11-01 00:14:39,Sunday,1,44,1,2,"Sede Los Olivos",12,"Cafetera de vidrio","Hogar y Cocina",7.50,4.85,1,"Recojo en Tienda",real
+859,2026-11-01 00:14:39,Sunday,1,44,1,2,"Sede Los Olivos",43,"Esponja Multiuso","Hogar y Cocina",1.50,0.98,1,"Recojo en Tienda",real
+860,2026-10-31 16:27:43,Saturday,1,44,4,1,"Sede Puente Piedra (Principal)",40,"Taper de Vidrio","Hogar y Cocina",11.00,7.15,1,"Recojo en Tienda",real
+866,2026-11-01 02:26:37,Sunday,1,44,1,2,"Sede Los Olivos",31,"Secadora de cabello","Belleza y Cuidado Personal",13.00,8.45,3,"Recojo en Tienda",real
+866,2026-11-01 02:26:37,Sunday,1,44,1,2,"Sede Los Olivos",2,"Jarras de vidrio","Hogar y Cocina",7.50,4.88,3,"Recojo en Tienda",real
+877,2026-10-31 16:34:06,Saturday,1,44,4,1,"Sede Puente Piedra (Principal)",45,"Cartuchera de perrito","Juguetería y Niños",13.00,8.45,1,"Recojo en Tienda",real
+877,2026-10-31 16:34:06,Saturday,1,44,4,1,"Sede Puente Piedra (Principal)",46,"Morral Deportivo","Moda y Accesorios",17.00,11.05,1,"Recojo en Tienda",real
+885,2026-10-31 23:10:06,Saturday,1,44,4,1,"Sede Puente Piedra (Principal)",19,"Lonchera infantil","Útiles y Papelería",3.00,1.95,2,"Recojo en Tienda",real
+891,2026-10-31 20:21:09,Saturday,1,44,4,5,"Sede Comas - Collique",16,"Porta cubiertos","Hogar y Cocina",6.00,3.90,1,"Delivery",real
+891,2026-10-31 20:21:09,Saturday,1,44,4,5,"Sede Comas - Collique",17,"Cartera multiusos","Moda y Accesorios",18.00,11.70,1,"Delivery",real
+891,2026-10-31 20:21:09,Saturday,1,44,4,5,"Sede Comas - Collique",19,"Lonchera infantil","Útiles y Papelería",3.00,1.95,1,"Delivery",real
+893,2026-10-31 15:41:43,Saturday,1,44,4,1,"Sede Puente Piedra (Principal)",33,"Set de Raqueta","Juguetería y Niños",4.50,2.93,2,"Delivery",real
+904,2026-11-01 02:54:14,Sunday,1,44,1,3,"Sede Los Olivos - Villasol",32,"Set de Rescate","Juguetería y Niños",12.00,7.80,1,"Recojo en Tienda",real
+904,2026-11-01 02:54:14,Sunday,1,44,1,3,"Sede Los Olivos - Villasol",3,"Coladores","Hogar y Cocina",3.00,1.95,1,"Recojo en Tienda",real
+910,2026-11-01 22:45:26,Sunday,1,44,1,1,"Sede Puente Piedra (Principal)",28,"Máscara de Haloween","Novedades y Temporada",9.00,5.85,3,"Recojo en Tienda",real
+915,2026-11-01 22:49:38,Sunday,1,44,1,2,"Sede Los Olivos",18,"Llavero de cachorro","Moda y Accesorios",7.00,4.55,1,"Recojo en Tienda",real
+915,2026-11-01 22:49:38,Sunday,1,44,1,2,"Sede Los Olivos",46,"Morral Deportivo","Moda y Accesorios",17.00,11.05,1,"Recojo en Tienda",real
+915,2026-11-01 22:49:38,Sunday,1,44,1,2,"Sede Los Olivos",20,"Almohada de cuello","Novedades y Temporada",6.00,3.90,3,"Recojo en Tienda",real
+918,2026-11-02 00:18:36,Monday,0,45,1,1,"Sede Puente Piedra (Principal)",5,"Collar para gato","Novedades y Temporada",1.00,0.65,1,"Recojo en Tienda",real
+926,2026-11-01 20:15:43,Sunday,1,44,1,1,"Sede Puente Piedra (Principal)",25,"Alcancía","Novedades y Temporada",9.00,5.85,1,"Recojo en Tienda",real
+926,2026-11-01 20:15:43,Sunday,1,44,1,1,"Sede Puente Piedra (Principal)",35,"Boleria de Vidrio","Hogar y Cocina",14.00,9.10,1,"Recojo en Tienda",real
+927,2026-11-02 00:08:42,Monday,0,45,1,1,"Sede Puente Piedra (Principal)",35,"Boleria de Vidrio","Hogar y Cocina",14.00,9.10,1,"Delivery",real
+927,2026-11-02 00:08:42,Monday,0,45,1,1,"Sede Puente Piedra (Principal)",11,"Mini joyero de cuero","Belleza y Cuidado Personal",9.00,5.85,1,"Delivery",real
+937,2026-11-01 19:58:55,Sunday,1,44,1,1,"Sede Puente Piedra (Principal)",12,"Cafetera de vidrio","Hogar y Cocina",7.50,4.85,2,"Delivery",real
+939,2026-11-01 17:42:59,Sunday,1,44,1,1,"Sede Puente Piedra (Principal)",9,"Lanza confeti bombarda","Juguetería y Niños",4.00,2.60,1,"Recojo en Tienda",real
+944,2026-11-01 18:18:51,Sunday,1,44,1,1,"Sede Puente Piedra (Principal)",18,"Llavero de cachorro","Moda y Accesorios",7.00,4.55,1,"Delivery",real
+946,2026-11-01 16:20:17,Sunday,1,44,1,1,"Sede Puente Piedra (Principal)",9,"Lanza confeti bombarda","Juguetería y Niños",4.00,2.60,1,"Recojo en Tienda",real
+949,2026-11-01 15:56:15,Sunday,1,44,1,3,"Sede Los Olivos - Villasol",41,"Plato Decorativo","Hogar y Cocina",3.00,1.95,1,"Recojo en Tienda",real
+955,2026-11-01 14:45:28,Sunday,1,44,1,2,"Sede Los Olivos",20,"Almohada de cuello","Novedades y Temporada",6.00,3.90,1,"Delivery",real
+955,2026-11-01 14:45:28,Sunday,1,44,1,2,"Sede Los Olivos",7,"Papel higiénico Sel Radiante","Útiles y Papelería",1.50,0.95,1,"Delivery",real
+959,2026-11-01 21:03:51,Sunday,1,44,1,3,"Sede Los Olivos - Villasol",49,"Esponjas de Maquillaje","Belleza y Cuidado Personal",2.50,1.63,2,"Recojo en Tienda",real
+959,2026-11-01 21:03:51,Sunday,1,44,1,3,"Sede Los Olivos - Villasol",9,"Lanza confeti bombarda","Juguetería y Niños",4.00,2.60,1,"Recojo en Tienda",real
+961,2026-11-01 18:32:19,Sunday,1,44,1,1,"Sede Puente Piedra (Principal)",15,"Llavero panda","Moda y Accesorios",2.00,1.30,1,"Recojo en Tienda",real
+991,2026-11-02 17:50:57,Monday,0,45,1,2,"Sede Los Olivos",31,"Secadora de cabello","Belleza y Cuidado Personal",13.00,8.45,3,"Recojo en Tienda",real
+991,2026-11-02 17:50:57,Monday,0,45,1,2,"Sede Los Olivos",7,"Papel higiénico Sel Radiante","Útiles y Papelería",1.50,0.95,1,"Recojo en Tienda",real
+1022,2026-11-03 16:59:50,Tuesday,0,45,1,2,"Sede Los Olivos",34,"Afeitadoras","Belleza y Cuidado Personal",3.00,1.95,1,"Recojo en Tienda",real
+1029,2026-11-04 01:17:01,Wednesday,0,45,1,1,"Sede Puente Piedra (Principal)",42,"Camión de Construcción","Hogar y Cocina",22.50,14.63,1,"Delivery",real
+1031,2026-11-03 23:39:41,Tuesday,0,45,1,5,"Sede Comas - Collique",43,"Esponja Multiuso","Hogar y Cocina",1.50,0.98,1,"Delivery",real
+1032,2026-11-04 02:20:15,Wednesday,0,45,1,1,"Sede Puente Piedra (Principal)",26,"Set Policía","Juguetería y Niños",4.50,2.93,1,"Recojo en Tienda",real
+1037,2026-11-03 23:00:10,Tuesday,0,45,1,4,"Sede Ventanilla - Pachacútec",2,"Jarras de vidrio","Hogar y Cocina",7.50,4.88,1,"Recojo en Tienda",real
+1039,2026-11-03 20:39:00,Tuesday,0,45,1,1,"Sede Puente Piedra (Principal)",21,"Posavasos","Hogar y Cocina",1.00,0.65,1,"Recojo en Tienda",real
+1039,2026-11-03 20:39:00,Tuesday,0,45,1,1,"Sede Puente Piedra (Principal)",35,"Boleria de Vidrio","Hogar y Cocina",14.00,9.10,1,"Recojo en Tienda",real
+1039,2026-11-03 20:39:00,Tuesday,0,45,1,1,"Sede Puente Piedra (Principal)",29,"Pañuelos Desechables","Útiles y Papelería",1.20,0.78,2,"Recojo en Tienda",real
+1045,2026-11-03 21:36:16,Tuesday,0,45,1,4,"Sede Ventanilla - Pachacútec",35,"Boleria de Vidrio","Hogar y Cocina",14.00,9.10,2,"Delivery",real
+1051,2026-11-04 01:53:09,Wednesday,0,45,1,2,"Sede Los Olivos",2,"Jarras de vidrio","Hogar y Cocina",7.50,4.88,1,"Recojo en Tienda",real
+1051,2026-11-04 01:53:09,Wednesday,0,45,1,2,"Sede Los Olivos",29,"Pañuelos Desechables","Útiles y Papelería",1.20,0.78,1,"Recojo en Tienda",real
+1065,2026-11-04 19:58:04,Wednesday,0,45,1,1,"Sede Puente Piedra (Principal)",2,"Jarras de vidrio","Hogar y Cocina",7.50,4.88,1,"Recojo en Tienda",real
+1066,2026-11-05 01:06:57,Thursday,0,45,1,1,"Sede Puente Piedra (Principal)",39,"Perfumes","Belleza y Cuidado Personal",5.00,3.25,1,"Recojo en Tienda",real
+1066,2026-11-05 01:06:57,Thursday,0,45,1,1,"Sede Puente Piedra (Principal)",4,"Jarra 1.5 Litros","Hogar y Cocina",7.50,4.88,1,"Recojo en Tienda",real
+1066,2026-11-05 01:06:57,Thursday,0,45,1,1,"Sede Puente Piedra (Principal)",14,"Jarra de vidrio 750 ml","Hogar y Cocina",6.00,3.90,2,"Recojo en Tienda",real
+1085,2026-11-04 20:35:34,Wednesday,0,45,1,1,"Sede Puente Piedra (Principal)",32,"Set de Rescate","Juguetería y Niños",12.00,7.80,1,"Recojo en Tienda",real
+1085,2026-11-04 20:35:34,Wednesday,0,45,1,1,"Sede Puente Piedra (Principal)",5,"Collar para gato","Novedades y Temporada",1.00,0.65,1,"Recojo en Tienda",real
+1085,2026-11-04 20:35:34,Wednesday,0,45,1,1,"Sede Puente Piedra (Principal)",41,"Plato Decorativo","Hogar y Cocina",3.00,1.95,2,"Recojo en Tienda",real
+1092,2026-11-04 20:11:45,Wednesday,0,45,1,3,"Sede Los Olivos - Villasol",29,"Pañuelos Desechables","Útiles y Papelería",1.20,0.78,3,"Recojo en Tienda",real
+1092,2026-11-04 20:11:45,Wednesday,0,45,1,3,"Sede Los Olivos - Villasol",41,"Plato Decorativo","Hogar y Cocina",3.00,1.95,2,"Recojo en Tienda",real
+1092,2026-11-04 20:11:45,Wednesday,0,45,1,3,"Sede Los Olivos - Villasol",34,"Afeitadoras","Belleza y Cuidado Personal",3.00,1.95,2,"Recojo en Tienda",real
+1098,2026-11-05 20:02:06,Thursday,0,45,1,1,"Sede Puente Piedra (Principal)",13,"Cepillos de pestañas","Belleza y Cuidado Personal",3.00,1.95,1,"Delivery",real
+1100,2026-11-05 19:38:40,Thursday,0,45,1,5,"Sede Comas - Collique",25,"Alcancía","Novedades y Temporada",9.00,5.85,1,"Delivery",real
+1100,2026-11-05 19:38:40,Thursday,0,45,1,5,"Sede Comas - Collique",6,"Perchero multiusos","Hogar y Cocina",10.00,0.98,1,"Delivery",real
+1100,2026-11-05 19:38:40,Thursday,0,45,1,5,"Sede Comas - Collique",39,"Perfumes","Belleza y Cuidado Personal",5.00,3.25,1,"Delivery",real
+1101,2026-11-05 16:17:46,Thursday,0,45,1,4,"Sede Ventanilla - Pachacútec",11,"Mini joyero de cuero","Belleza y Cuidado Personal",9.00,5.85,2,"Delivery",real
+1108,2026-11-05 22:36:44,Thursday,0,45,1,1,"Sede Puente Piedra (Principal)",40,"Taper de Vidrio","Hogar y Cocina",11.00,7.15,1,"Delivery",real
+1108,2026-11-05 22:36:44,Thursday,0,45,1,1,"Sede Puente Piedra (Principal)",13,"Cepillos de pestañas","Belleza y Cuidado Personal",3.00,1.95,1,"Delivery",real
+1108,2026-11-05 22:36:44,Thursday,0,45,1,1,"Sede Puente Piedra (Principal)",41,"Plato Decorativo","Hogar y Cocina",3.00,1.95,3,"Delivery",real
+1110,2026-11-05 16:10:52,Thursday,0,45,1,2,"Sede Los Olivos",29,"Pañuelos Desechables","Útiles y Papelería",1.20,0.78,1,"Recojo en Tienda",real
+1110,2026-11-05 16:10:52,Thursday,0,45,1,2,"Sede Los Olivos",20,"Almohada de cuello","Novedades y Temporada",6.00,3.90,1,"Recojo en Tienda",real
+1120,2026-11-05 16:19:34,Thursday,0,45,1,5,"Sede Comas - Collique",33,"Set de Raqueta","Juguetería y Niños",4.50,2.93,1,"Recojo en Tienda",real
+1133,2026-11-06 02:44:56,Friday,0,45,1,1,"Sede Puente Piedra (Principal)",46,"Morral Deportivo","Moda y Accesorios",17.00,11.05,1,"Recojo en Tienda",real
+1133,2026-11-06 02:44:56,Friday,0,45,1,1,"Sede Puente Piedra (Principal)",15,"Llavero panda","Moda y Accesorios",2.00,1.30,1,"Recojo en Tienda",real
+1160,2026-11-06 21:59:10,Friday,0,45,1,2,"Sede Los Olivos",8,"Banquito","Hogar y Cocina",5.50,3.55,3,"Recojo en Tienda",real
+1160,2026-11-06 21:59:10,Friday,0,45,1,2,"Sede Los Olivos",42,"Camión de Construcción","Hogar y Cocina",22.50,14.63,1,"Recojo en Tienda",real
+1173,2026-11-07 00:15:38,Saturday,1,45,1,4,"Sede Ventanilla - Pachacútec",12,"Cafetera de vidrio","Hogar y Cocina",7.50,4.85,1,"Recojo en Tienda",real
+1173,2026-11-07 00:15:38,Saturday,1,45,1,4,"Sede Ventanilla - Pachacútec",7,"Papel higiénico Sel Radiante","Útiles y Papelería",1.50,0.95,2,"Recojo en Tienda",real
+1173,2026-11-07 00:15:38,Saturday,1,45,1,4,"Sede Ventanilla - Pachacútec",18,"Llavero de cachorro","Moda y Accesorios",7.00,4.55,3,"Recojo en Tienda",real
+1181,2026-11-07 23:20:55,Saturday,1,45,1,3,"Sede Los Olivos - Villasol",16,"Porta cubiertos","Hogar y Cocina",6.00,3.90,1,"Recojo en Tienda",real
+1184,2026-11-07 18:53:10,Saturday,1,45,1,2,"Sede Los Olivos",29,"Pañuelos Desechables","Útiles y Papelería",1.20,0.78,1,"Delivery",real
+1184,2026-11-07 18:53:10,Saturday,1,45,1,2,"Sede Los Olivos",21,"Posavasos","Hogar y Cocina",1.00,0.65,3,"Delivery",real
+1184,2026-11-07 18:53:10,Saturday,1,45,1,2,"Sede Los Olivos",2,"Jarras de vidrio","Hogar y Cocina",7.50,4.88,1,"Delivery",real
+1201,2026-11-07 23:38:38,Saturday,1,45,1,5,"Sede Comas - Collique",17,"Cartera multiusos","Moda y Accesorios",18.00,11.70,2,"Recojo en Tienda",real
+1211,2026-11-07 15:44:00,Saturday,1,45,1,2,"Sede Los Olivos",12,"Cafetera de vidrio","Hogar y Cocina",7.50,4.85,1,"Recojo en Tienda",real
+1211,2026-11-07 15:44:00,Saturday,1,45,1,2,"Sede Los Olivos",20,"Almohada de cuello","Novedades y Temporada",6.00,3.90,2,"Recojo en Tienda",real
+1215,2026-11-07 21:18:02,Saturday,1,45,1,3,"Sede Los Olivos - Villasol",44,"Pantuflas","Moda y Accesorios",10.90,7.09,1,"Recojo en Tienda",real
+1215,2026-11-07 21:18:02,Saturday,1,45,1,3,"Sede Los Olivos - Villasol",35,"Boleria de Vidrio","Hogar y Cocina",14.00,9.10,1,"Recojo en Tienda",real
+1215,2026-11-07 21:18:02,Saturday,1,45,1,3,"Sede Los Olivos - Villasol",20,"Almohada de cuello","Novedades y Temporada",6.00,3.90,2,"Recojo en Tienda",real
+1221,2026-11-08 01:00:38,Sunday,1,45,2,5,"Sede Comas - Collique",41,"Plato Decorativo","Hogar y Cocina",3.00,1.95,1,"Recojo en Tienda",real
+1221,2026-11-08 01:00:38,Sunday,1,45,2,5,"Sede Comas - Collique",3,"Coladores","Hogar y Cocina",3.00,1.95,1,"Recojo en Tienda",real
+1223,2026-11-08 00:44:57,Sunday,1,45,2,4,"Sede Ventanilla - Pachacútec",12,"Cafetera de vidrio","Hogar y Cocina",7.50,4.85,1,"Recojo en Tienda",real
+1226,2026-11-07 17:54:13,Saturday,1,45,1,2,"Sede Los Olivos",21,"Posavasos","Hogar y Cocina",1.00,0.65,1,"Recojo en Tienda",real
+1226,2026-11-07 17:54:13,Saturday,1,45,1,2,"Sede Los Olivos",7,"Papel higiénico Sel Radiante","Útiles y Papelería",1.50,0.95,2,"Recojo en Tienda",real
+1226,2026-11-07 17:54:13,Saturday,1,45,1,2,"Sede Los Olivos",25,"Alcancía","Novedades y Temporada",9.00,5.85,2,"Recojo en Tienda",real
+1228,2026-11-07 22:48:15,Saturday,1,45,1,5,"Sede Comas - Collique",32,"Set de Rescate","Juguetería y Niños",12.00,7.80,3,"Recojo en Tienda",real
+1231,2026-11-08 01:47:20,Sunday,1,45,2,3,"Sede Los Olivos - Villasol",26,"Set Policía","Juguetería y Niños",4.50,2.93,1,"Recojo en Tienda",real
+1236,2026-11-08 00:35:47,Sunday,1,45,2,4,"Sede Ventanilla - Pachacútec",4,"Jarra 1.5 Litros","Hogar y Cocina",7.50,4.88,1,"Recojo en Tienda",real
+1236,2026-11-08 00:35:47,Sunday,1,45,2,4,"Sede Ventanilla - Pachacútec",10,"Aromatizantes","Hogar y Cocina",4.50,2.90,1,"Recojo en Tienda",real
+1237,2026-11-07 20:48:50,Saturday,1,45,1,2,"Sede Los Olivos",4,"Jarra 1.5 Litros","Hogar y Cocina",7.50,4.88,2,"Delivery",real
+1240,2026-11-07 21:54:33,Saturday,1,45,1,3,"Sede Los Olivos - Villasol",12,"Cafetera de vidrio","Hogar y Cocina",7.50,4.85,1,"Recojo en Tienda",real
+1246,2026-11-08 17:52:00,Sunday,1,45,2,3,"Sede Los Olivos - Villasol",21,"Posavasos","Hogar y Cocina",1.00,0.65,1,"Recojo en Tienda",real
+1246,2026-11-08 17:52:00,Sunday,1,45,2,3,"Sede Los Olivos - Villasol",14,"Jarra de vidrio 750 ml","Hogar y Cocina",6.00,3.90,1,"Recojo en Tienda",real
+1256,2026-11-08 16:21:54,Sunday,1,45,2,2,"Sede Los Olivos",6,"Perchero multiusos","Hogar y Cocina",10.00,0.98,2,"Recojo en Tienda",real
+1269,2026-11-08 20:38:58,Sunday,1,45,2,2,"Sede Los Olivos",2,"Jarras de vidrio","Hogar y Cocina",7.50,4.88,1,"Recojo en Tienda",real
+1272,2026-11-08 16:13:53,Sunday,1,45,2,3,"Sede Los Olivos - Villasol",3,"Coladores","Hogar y Cocina",3.00,1.95,1,"Recojo en Tienda",real
+1272,2026-11-08 16:13:53,Sunday,1,45,2,3,"Sede Los Olivos - Villasol",17,"Cartera multiusos","Moda y Accesorios",18.00,11.70,1,"Recojo en Tienda",real
+1272,2026-11-08 16:13:53,Sunday,1,45,2,3,"Sede Los Olivos - Villasol",5,"Collar para gato","Novedades y Temporada",1.00,0.65,1,"Recojo en Tienda",real
+1279,2026-11-09 01:44:25,Monday,0,46,2,3,"Sede Los Olivos - Villasol",5,"Collar para gato","Novedades y Temporada",1.00,0.65,1,"Recojo en Tienda",real
+1279,2026-11-09 01:44:25,Monday,0,46,2,3,"Sede Los Olivos - Villasol",11,"Mini joyero de cuero","Belleza y Cuidado Personal",9.00,5.85,1,"Recojo en Tienda",real
+1291,2026-11-08 19:14:37,Sunday,1,45,2,3,"Sede Los Olivos - Villasol",39,"Perfumes","Belleza y Cuidado Personal",5.00,3.25,1,"Recojo en Tienda",real
+1291,2026-11-08 19:14:37,Sunday,1,45,2,3,"Sede Los Olivos - Villasol",18,"Llavero de cachorro","Moda y Accesorios",7.00,4.55,1,"Recojo en Tienda",real
+1295,2026-11-08 15:13:25,Sunday,1,45,2,2,"Sede Los Olivos",9,"Lanza confeti bombarda","Juguetería y Niños",4.00,2.60,1,"Recojo en Tienda",real
+1295,2026-11-08 15:13:25,Sunday,1,45,2,2,"Sede Los Olivos",48,"Diadema rosa","Belleza y Cuidado Personal",7.50,4.88,1,"Recojo en Tienda",real
+1295,2026-11-08 15:13:25,Sunday,1,45,2,2,"Sede Los Olivos",31,"Secadora de cabello","Belleza y Cuidado Personal",13.00,8.45,2,"Recojo en Tienda",real
+1297,2026-11-08 21:30:42,Sunday,1,45,2,1,"Sede Puente Piedra (Principal)",6,"Perchero multiusos","Hogar y Cocina",10.00,0.98,1,"Recojo en Tienda",real
+1297,2026-11-08 21:30:42,Sunday,1,45,2,1,"Sede Puente Piedra (Principal)",39,"Perfumes","Belleza y Cuidado Personal",5.00,3.25,1,"Recojo en Tienda",real
+1297,2026-11-08 21:30:42,Sunday,1,45,2,1,"Sede Puente Piedra (Principal)",26,"Set Policía","Juguetería y Niños",4.50,2.93,1,"Recojo en Tienda",real
+1309,2026-11-09 20:16:40,Monday,0,46,2,5,"Sede Comas - Collique",22,"Exprimidor de limón","Hogar y Cocina",2.00,1.30,1,"Recojo en Tienda",real
+1309,2026-11-09 20:16:40,Monday,0,46,2,5,"Sede Comas - Collique",26,"Set Policía","Juguetería y Niños",4.50,2.93,2,"Recojo en Tienda",real
+1309,2026-11-09 20:16:40,Monday,0,46,2,5,"Sede Comas - Collique",10,"Aromatizantes","Hogar y Cocina",4.50,2.90,1,"Recojo en Tienda",real
+1314,2026-11-09 23:09:17,Monday,0,46,2,1,"Sede Puente Piedra (Principal)",15,"Llavero panda","Moda y Accesorios",2.00,1.30,2,"Recojo en Tienda",real
+1314,2026-11-09 23:09:17,Monday,0,46,2,1,"Sede Puente Piedra (Principal)",31,"Secadora de cabello","Belleza y Cuidado Personal",13.00,8.45,1,"Recojo en Tienda",real
+1315,2026-11-09 22:15:51,Monday,0,46,2,2,"Sede Los Olivos",13,"Cepillos de pestañas","Belleza y Cuidado Personal",3.00,1.95,1,"Recojo en Tienda",real
+1332,2026-11-10 00:07:03,Tuesday,0,46,2,3,"Sede Los Olivos - Villasol",5,"Collar para gato","Novedades y Temporada",1.00,0.65,2,"Recojo en Tienda",real
+1339,2026-11-10 00:07:17,Tuesday,0,46,2,3,"Sede Los Olivos - Villasol",1,"Guantes para lavar","Hogar y Cocina",3.50,2.20,2,"Recojo en Tienda",real
+1350,2026-11-10 21:51:18,Tuesday,0,46,2,4,"Sede Ventanilla - Pachacútec",40,"Taper de Vidrio","Hogar y Cocina",11.00,7.15,2,"Recojo en Tienda",real
+1350,2026-11-10 21:51:18,Tuesday,0,46,2,4,"Sede Ventanilla - Pachacútec",49,"Esponjas de Maquillaje","Belleza y Cuidado Personal",2.50,1.63,1,"Recojo en Tienda",real
+1353,2026-11-10 18:12:11,Tuesday,0,46,2,1,"Sede Puente Piedra (Principal)",10,"Aromatizantes","Hogar y Cocina",4.50,2.90,2,"Recojo en Tienda",real
+1353,2026-11-10 18:12:11,Tuesday,0,46,2,1,"Sede Puente Piedra (Principal)",11,"Mini joyero de cuero","Belleza y Cuidado Personal",9.00,5.85,1,"Recojo en Tienda",real
+1358,2026-11-10 21:53:18,Tuesday,0,46,2,4,"Sede Ventanilla - Pachacútec",11,"Mini joyero de cuero","Belleza y Cuidado Personal",9.00,5.85,1,"Recojo en Tienda",real
+1367,2026-11-10 15:43:23,Tuesday,0,46,2,1,"Sede Puente Piedra (Principal)",41,"Plato Decorativo","Hogar y Cocina",3.00,1.95,1,"Recojo en Tienda",real
+1367,2026-11-10 15:43:23,Tuesday,0,46,2,1,"Sede Puente Piedra (Principal)",38,"Set de Repostería","Hogar y Cocina",6.00,3.90,2,"Recojo en Tienda",real
+1368,2026-11-10 18:42:22,Tuesday,0,46,2,1,"Sede Puente Piedra (Principal)",49,"Esponjas de Maquillaje","Belleza y Cuidado Personal",2.50,1.63,3,"Recojo en Tienda",real
+1385,2026-11-10 19:05:04,Tuesday,0,46,2,2,"Sede Los Olivos",18,"Llavero de cachorro","Moda y Accesorios",7.00,4.55,1,"Recojo en Tienda",real
+1387,2026-11-11 00:28:21,Wednesday,0,46,2,3,"Sede Los Olivos - Villasol",8,"Banquito","Hogar y Cocina",5.50,3.55,2,"Recojo en Tienda",real
+1387,2026-11-11 00:28:21,Wednesday,0,46,2,3,"Sede Los Olivos - Villasol",12,"Cafetera de vidrio","Hogar y Cocina",7.50,4.85,1,"Recojo en Tienda",real
+1396,2026-11-11 23:52:27,Wednesday,0,46,2,3,"Sede Los Olivos - Villasol",29,"Pañuelos Desechables","Útiles y Papelería",1.20,0.78,1,"Recojo en Tienda",real
+1396,2026-11-11 23:52:27,Wednesday,0,46,2,3,"Sede Los Olivos - Villasol",10,"Aromatizantes","Hogar y Cocina",4.50,2.90,1,"Recojo en Tienda",real
+1399,2026-11-11 21:07:10,Wednesday,0,46,2,5,"Sede Comas - Collique",12,"Cafetera de vidrio","Hogar y Cocina",7.50,4.85,3,"Delivery",real
+1399,2026-11-11 21:07:10,Wednesday,0,46,2,5,"Sede Comas - Collique",39,"Perfumes","Belleza y Cuidado Personal",5.00,3.25,1,"Delivery",real
+1399,2026-11-11 21:07:10,Wednesday,0,46,2,5,"Sede Comas - Collique",22,"Exprimidor de limón","Hogar y Cocina",2.00,1.30,1,"Delivery",real
+1402,2026-11-11 23:24:29,Wednesday,0,46,2,1,"Sede Puente Piedra (Principal)",28,"Máscara de Haloween","Novedades y Temporada",9.00,5.85,1,"Recojo en Tienda",real
+1402,2026-11-11 23:24:29,Wednesday,0,46,2,1,"Sede Puente Piedra (Principal)",48,"Diadema rosa","Belleza y Cuidado Personal",7.50,4.88,1,"Recojo en Tienda",real
+1412,2026-11-11 17:54:30,Wednesday,0,46,2,3,"Sede Los Olivos - Villasol",6,"Perchero multiusos","Hogar y Cocina",10.00,0.98,2,"Recojo en Tienda",real
+1414,2026-11-11 16:12:34,Wednesday,0,46,2,4,"Sede Ventanilla - Pachacútec",31,"Secadora de cabello","Belleza y Cuidado Personal",13.00,8.45,1,"Delivery",real
+1419,2026-11-11 16:57:10,Wednesday,0,46,2,4,"Sede Ventanilla - Pachacútec",22,"Exprimidor de limón","Hogar y Cocina",2.00,1.30,2,"Recojo en Tienda",real
+1419,2026-11-11 16:57:10,Wednesday,0,46,2,4,"Sede Ventanilla - Pachacútec",8,"Banquito","Hogar y Cocina",5.50,3.55,1,"Recojo en Tienda",real
+1421,2026-11-11 20:45:31,Wednesday,0,46,2,5,"Sede Comas - Collique",27,"Perchero de pared","Hogar y Cocina",1.20,0.78,3,"Recojo en Tienda",real
+1421,2026-11-11 20:45:31,Wednesday,0,46,2,5,"Sede Comas - Collique",30,"Dispensador","Belleza y Cuidado Personal",3.50,2.27,1,"Recojo en Tienda",real
+1421,2026-11-11 20:45:31,Wednesday,0,46,2,5,"Sede Comas - Collique",41,"Plato Decorativo","Hogar y Cocina",3.00,1.95,2,"Recojo en Tienda",real
+1423,2026-11-12 00:43:31,Thursday,0,46,2,1,"Sede Puente Piedra (Principal)",47,"Mantequillera","Hogar y Cocina",5.50,3.58,1,"Recojo en Tienda",real
+1423,2026-11-12 00:43:31,Thursday,0,46,2,1,"Sede Puente Piedra (Principal)",49,"Esponjas de Maquillaje","Belleza y Cuidado Personal",2.50,1.63,1,"Recojo en Tienda",real
+1424,2026-11-11 14:55:04,Wednesday,0,46,2,1,"Sede Puente Piedra (Principal)",29,"Pañuelos Desechables","Útiles y Papelería",1.20,0.78,1,"Recojo en Tienda",real
+1425,2026-11-12 01:11:03,Thursday,0,46,2,3,"Sede Los Olivos - Villasol",19,"Lonchera infantil","Útiles y Papelería",3.00,1.95,1,"Recojo en Tienda",real
+1425,2026-11-12 01:11:03,Thursday,0,46,2,3,"Sede Los Olivos - Villasol",41,"Plato Decorativo","Hogar y Cocina",3.00,1.95,1,"Recojo en Tienda",real
+1428,2026-11-11 23:58:37,Wednesday,0,46,2,3,"Sede Los Olivos - Villasol",49,"Esponjas de Maquillaje","Belleza y Cuidado Personal",2.50,1.63,2,"Recojo en Tienda",real
+1431,2026-11-11 22:54:26,Wednesday,0,46,2,3,"Sede Los Olivos - Villasol",24,"Set de Pistola de Policía","Juguetería y Niños",3.00,1.95,1,"Delivery",real
+1431,2026-11-11 22:54:26,Wednesday,0,46,2,3,"Sede Los Olivos - Villasol",5,"Collar para gato","Novedades y Temporada",1.00,0.65,1,"Delivery",real
+1432,2026-11-12 01:31:38,Thursday,0,46,2,4,"Sede Ventanilla - Pachacútec",29,"Pañuelos Desechables","Útiles y Papelería",1.20,0.78,1,"Recojo en Tienda",real
+1432,2026-11-12 01:31:38,Thursday,0,46,2,4,"Sede Ventanilla - Pachacútec",28,"Máscara de Haloween","Novedades y Temporada",9.00,5.85,1,"Recojo en Tienda",real
+1437,2026-11-29 17:27:08,Sunday,1,48,4,1,"Sede Puente Piedra (Principal)",12,"Cafetera de vidrio","Hogar y Cocina",7.50,4.85,1,"Recojo en Tienda",real
+1438,2026-11-29 17:27:36,Sunday,1,48,4,2,"Sede Los Olivos",11,"Mini joyero de cuero","Belleza y Cuidado Personal",9.00,5.85,1,"Recojo en Tienda",real
+1439,2026-11-29 17:28:04,Sunday,1,48,4,4,"Sede Ventanilla - Pachacútec",9,"Lanza confeti bombarda","Juguetería y Niños",4.00,2.60,1,"Recojo en Tienda",real
+1440,2026-11-29 17:28:44,Sunday,1,48,4,5,"Sede Comas - Collique",5,"Collar para gato","Novedades y Temporada",1.00,0.65,1,"Recojo en Tienda",real
+1441,2026-11-29 17:30:47,Sunday,1,48,4,2,"Sede Los Olivos",11,"Mini joyero de cuero","Belleza y Cuidado Personal",9.00,5.85,1,"Recojo en Tienda",real
+1442,2026-11-29 17:42:24,Sunday,1,48,4,5,"Sede Comas - Collique",12,"Cafetera de vidrio","Hogar y Cocina",7.50,4.85,1,"Recojo en Tienda",real
+1442,2026-11-29 17:42:24,Sunday,1,48,4,5,"Sede Comas - Collique",9,"Lanza confeti bombarda","Juguetería y Niños",4.00,2.60,1,"Recojo en Tienda",real
+1443,2026-11-29 17:42:43,Sunday,1,48,4,2,"Sede Los Olivos",9,"Lanza confeti bombarda","Juguetería y Niños",4.00,2.60,1,"Recojo en Tienda",real
+1444,2026-11-29 17:43:14,Sunday,1,48,4,5,"Sede Comas - Collique",11,"Mini joyero de cuero","Belleza y Cuidado Personal",9.00,5.85,1,"Recojo en Tienda",real
+1445,2026-11-29 17:43:32,Sunday,1,48,4,5,"Sede Comas - Collique",6,"Perchero multiusos","Hogar y Cocina",1.50,0.98,1,"Recojo en Tienda",real
+1446,2026-11-29 17:43:42,Sunday,1,48,4,5,"Sede Comas - Collique",8,"Banquito","Hogar y Cocina",5.50,3.55,1,"Recojo en Tienda",real
+1447,2026-11-29 17:44:32,Sunday,1,48,4,5,"Sede Comas - Collique",2,"Jarras de vidrio","Hogar y Cocina",7.50,4.88,1,"Recojo en Tienda",real
+1448,2026-11-29 17:45:21,Sunday,1,48,4,2,"Sede Los Olivos",4,"Jarra 1.5 Litros","Hogar y Cocina",7.50,4.88,1,"Recojo en Tienda",real
+1449,2026-11-29 17:45:31,Sunday,1,48,4,2,"Sede Los Olivos",17,"Cartera multiusos","Moda y Accesorios",18.00,11.70,1,"Recojo en Tienda",real
+1450,2026-11-29 17:46:00,Sunday,1,48,4,3,"Sede Los Olivos - Villasol",32,"Set de Rescate","Juguetería y Niños",12.00,7.80,1,"Recojo en Tienda",real
+1451,2026-11-29 17:46:17,Sunday,1,48,4,4,"Sede Ventanilla - Pachacútec",42,"Camión de Construcción","Hogar y Cocina",22.50,14.63,1,"Recojo en Tienda",real
+1452,2026-11-29 17:47:18,Sunday,1,48,4,4,"Sede Ventanilla - Pachacútec",48,"Diadema rosa","Belleza y Cuidado Personal",7.50,4.88,1,"Recojo en Tienda",real
+1453,2026-11-29 17:48:52,Sunday,1,48,4,1,"Sede Puente Piedra (Principal)",43,"Esponja Multiuso","Hogar y Cocina",1.50,0.98,1,"Recojo en Tienda",real
+1454,2026-11-29 17:49:55,Sunday,1,48,4,2,"Sede Los Olivos",44,"Pantuflas","Moda y Accesorios",10.90,7.09,1,"Recojo en Tienda",real
+1455,2026-11-29 17:54:19,Sunday,1,48,4,2,"Sede Los Olivos",27,"Perchero de pared","Hogar y Cocina",1.20,0.78,1,"Recojo en Tienda",real
+1456,2026-11-29 17:56:16,Sunday,1,48,4,1,"Sede Puente Piedra (Principal)",33,"Set de Raqueta","Juguetería y Niños",4.50,2.93,1,"Recojo en Tienda",real
+1457,2026-11-29 17:56:40,Sunday,1,48,4,4,"Sede Ventanilla - Pachacútec",30,"Dispensador","Belleza y Cuidado Personal",3.50,2.27,1,"Recojo en Tienda",real
+1458,2026-11-29 19:24:57,Sunday,1,48,4,3,"Sede Los Olivos - Villasol",7,"Papel higiénico Sel Radiante","Útiles y Papelería",1.50,0.95,2,"Recojo en Tienda",real
+1459,2026-11-29 19:25:08,Sunday,1,48,4,5,"Sede Comas - Collique",5,"Collar para gato","Novedades y Temporada",1.00,0.65,3,"Recojo en Tienda",real
+1460,2026-11-29 19:25:29,Sunday,1,48,4,1,"Sede Puente Piedra (Principal)",12,"Cafetera de vidrio","Hogar y Cocina",7.50,4.85,1,"Recojo en Tienda",real
 40,2026-10-13 09:05:06,Tuesday,0,42,2,2,Sede Los Olivos,48,Diadema rosa,Belleza y Cuidado Personal,7.50,4.88,2,Recojo en Tienda,simulado
 40,2026-10-13 09:05:06,Tuesday,0,42,2,2,Sede Los Olivos,46,Morral Deportivo,Moda y Accesorios,17.00,11.05,1,Recojo en Tienda,simulado
 40,2026-10-13 09:05:06,Tuesday,0,42,2,2,Sede Los Olivos,9,Lanza confeti bombarda,Juguetería y Niños,4.00,2.60,1,Recojo en Tienda,simulado
