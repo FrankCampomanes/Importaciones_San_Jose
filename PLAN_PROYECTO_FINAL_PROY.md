@@ -14,7 +14,7 @@
 | Base de Datos | MySQL en Aiven Cloud |
 | Repositorio | https://github.com/FrankCampomanes/Importaciones_San_Jose.git |
 
-**Rama activa:** `main` → último commit `f8469cf`  
+**Rama activa:** `main` → último commit `f64720c`  
 **Vercel:** despliega automáticamente desde `main`  
 **Render:** cold start ~30-45s si lleva más de 15 min inactivo
 
