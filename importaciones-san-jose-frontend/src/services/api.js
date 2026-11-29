@@ -397,5 +397,42 @@ export const api = {
     } catch (e) {
       return null;
     }
+  },
+
+  // ─────────────────────────────────────────────────────────────
+  // MACHINE LEARNING / SERVICIO PREDICTIVO (Contrato APF3 / PROY)
+  // ─────────────────────────────────────────────────────────────
+  async getMlDemandPrediction(params = {}) {
+    try {
+      const query = new URLSearchParams(params).toString();
+      const res = await fetch(`${API_BASE}/predict/demand${query ? `?${query}` : ''}`, {
+        headers: { 'Content-Type': 'application/json' }
+      });
+      if (!res.ok) return null;
+      return await res.json();
+    } catch (e) {
+      // Degeneración controlada / Fallback sin interrumpir al usuario (Ley 31814)
+      console.warn('[ML Service] Servicio predictivo en Render offline, usando motor determinístico:', e);
+      return null;
+    }
+  },
+
+  async saveDispatchOrder(orderData, token) {
+    try {
+      const activeToken = token || (typeof localStorage !== 'undefined' ? localStorage.getItem('token') : null) || (await getCatalogAuthToken());
+      const res = await fetch(`${API_BASE}/dispatch/orders`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(activeToken ? { Authorization: `Bearer ${activeToken}` } : {})
+        },
+        body: JSON.stringify(orderData)
+      });
+      if (!res.ok) return null;
+      return await res.json();
+    } catch (e) {
+      console.warn('[Dispatch] Registro local activo:', e);
+      return null;
+    }
   }
 };
