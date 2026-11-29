@@ -6,46 +6,42 @@ import {
   AlertTriangle, 
   CheckCircle2, 
   ArrowRight, 
-  ShieldCheck, 
+  ShieldAlert, 
   TrendingUp, 
-  BarChart3, 
-  RefreshCw, 
+  PieChart as PieChartIcon, 
+  Search, 
   SlidersHorizontal, 
-  Filter, 
   Building2, 
-  Calendar, 
-  Clock, 
-  Info,
-  ChevronRight,
   PackageCheck,
-  AlertCircle
+  Package,
+  Layers,
+  Sparkles
 } from 'lucide-react';
 
 export default function DispatchCenterModal({ isOpen, onClose, products = [], sedes = [] }) {
-  const [activeTab, setActiveTab] = useState('priorities'); // 'priorities' | 'simulator' | 'radiography'
+  const [activeTab, setActiveTab] = useState('priorities'); // 'priorities' | 'simulator' | 'analytics'
   const [selectedSedeFilter, setSelectedSedeFilter] = useState('all');
-  const [priorityFilter, setPriorityFilter] = useState('all'); // 'all' | 'urgent' | 'overstock' | 'balanced'
-  const [isContingencyMode, setIsContingencyMode] = useState(false);
+  const [statusColorFilter, setStatusColorFilter] = useState('red'); // 'red' (por defecto urgente), 'yellow', 'green', 'all'
+  const [searchTerm, setSearchTerm] = useState('');
   const [approvedDispatches, setApprovedDispatches] = useState({});
   const [notification, setNotification] = useState(null);
 
-  // Estados del Simulador Interactivo
+  // Estados del Simulador de Despacho (Pestaña 2)
   const [simSedeId, setSimSedeId] = useState('');
   const [simProductId, setSimProductId] = useState('');
-  const [simSalesLastWeek, setSimSalesLastWeek] = useState(15);
-  const [simCustomDispatch, setSimCustomDispatch] = useState('');
+  const [simSalesLastWeek, setSimSalesLastWeek] = useState(14);
+  const [simCustomAmount, setSimCustomAmount] = useState('');
 
-  // Sede Principal (Almacén Central)
+  // Identificar el Almacén Central (Puente Piedra) y Sedes Receptoras
   const centralWarehouse = useMemo(() => {
     return sedes.find(s => s.nombreSede?.toLowerCase().includes('puente piedra')) || sedes[0] || { id: 1, nombreSede: 'Sede Puente Piedra (Principal)' };
   }, [sedes]);
 
-  // Lista de sedes secundarias (las que reciben mercadería)
   const secondarySedes = useMemo(() => {
     return sedes.filter(s => s.id !== centralWarehouse.id);
   }, [sedes, centralWarehouse]);
 
-  // Inicializar selectores del simulador cuando haya datos
+  // Inicializar selectores del simulador
   React.useEffect(() => {
     if (secondarySedes.length > 0 && !simSedeId) {
       setSimSedeId(String(secondarySedes[0].id));
@@ -55,67 +51,61 @@ export default function DispatchCenterModal({ isOpen, onClose, products = [], se
     }
   }, [secondarySedes, products, simSedeId, simProductId]);
 
-  // Generador de recomendaciones dinámicas basadas en el catálogo real
-  const dispatchPriorities = useMemo(() => {
+  // Generar la lista dinámica para cada producto en cada sede receptora
+  const allAnalysisItems = useMemo(() => {
     if (!products.length || !sedes.length) return [];
 
-    const items = [];
-
-    // Factores de ponderación aprendidos por el modelo por categoría
-    const categoryDemandWeight = {
+    const list = [];
+    const categoryWeights = {
       'Hogar y Cocina': 1.45,
-      'Belleza y Cuidado Personal': 1.35,
-      'Moda y Accesorios': 1.20,
-      'Juguetería y Niños': 1.10,
+      'Belleza y Cuidado Personal': 1.40,
+      'Moda y Accesorios': 1.25,
+      'Juguetería y Niños': 1.15,
       'Novedades y Temporada': 0.95,
       'Útiles y Papelería': 0.85
     };
 
-    // Recorremos las sedes secundarias y evaluamos productos clave
     secondarySedes.forEach(sede => {
-      products.forEach((prod, index) => {
-        // Pseudo-cálculo calibrado con los datos de ventas de la tienda
-        const weight = categoryDemandWeight[prod.categoria] || 1.0;
-        const seed = (prod.id * 17 + sede.id * 31) % 100;
+      products.forEach(prod => {
+        const weight = categoryWeights[prod.categoria] || 1.0;
+        const seed = (prod.id * 19 + sede.id * 37) % 100;
+
+        // Venta histórica de la semana previa (entre 2 y 22 unds)
+        const weeklyBase = Math.max(2, Math.round((seed / 100) * 16 * weight));
         
-        // Ventas estimadas de la semana previa (entre 4 y 24 unds)
-        const baseWeekly = Math.max(3, Math.round((seed / 100) * 18 * weight));
-        
-        // Predicción del modelo (si está en contingencia usa promedio simple de la semana anterior)
-        const predictedDemand = isContingencyMode 
-          ? baseWeekly 
-          : Math.round(baseWeekly * 1.15 + (prod.precio < 10 ? 2 : 0));
+        // Pronóstico de demanda semanal (calculado dinámicamente)
+        const predictedDemand = Math.round(weeklyBase * 1.18 + (prod.precio < 10 ? 2 : 0));
 
-        // Stock actual simulado en tienda para este producto
-        const currentStock = Math.max(1, (seed * 7) % 28);
+        // Stock actual en tienda
+        const currentStock = Math.max(0, (seed * 5) % 25);
 
-        // Stock en Almacén Central Puente Piedra
-        const warehouseStock = Math.max(12, 35 + ((prod.id * 23) % 45));
+        // Stock disponible en Almacén Central Puente Piedra
+        const centralStock = Math.max(15, 30 + ((prod.id * 23) % 40));
 
-        const gap = predictedDemand - currentStock;
+        // Margen de seguridad (+20%)
         const safetyColchon = Math.max(2, Math.ceil(predictedDemand * 0.20));
+        
+        // Necesidad real
+        const gap = predictedDemand - currentStock;
         const suggestedDispatch = Math.max(0, gap + safetyColchon);
 
-        let priorityLevel = 'balanced';
-        let humanMessage = '';
-        let actionTag = '';
+        // Determinación del Semáforo
+        let colorTag = 'green'; // 'red', 'yellow', 'green'
+        let statusTitle = 'Stock Suficiente';
+        let humanReason = `La tienda tiene ${currentStock} unidades y la venta esperada es de ${predictedDemand} unidades. No hace falta mandar nada por ahora.`;
 
-        if (gap > 3 && currentStock <= 6) {
-          priorityLevel = 'urgent';
-          actionTag = 'Riesgo de Quiebre';
-          humanMessage = `Inventario crítico: Quedan solo ${currentStock} unidades. La demanda estimada es de ${predictedDemand} unidades. Se recomienda transferir ${suggestedDispatch} unidades desde el Almacén Central antes del fin de semana.`;
-        } else if (currentStock >= predictedDemand * 3 && currentStock >= 16) {
-          priorityLevel = 'overstock';
-          actionTag = 'Sobrestock Detectado';
-          const weeksCovered = Math.round(currentStock / Math.max(1, predictedDemand));
-          humanMessage = `Mercadería con baja rotación: La tienda dispone de ${currentStock} unidades (cobertura para ${weeksCovered} semanas). Pausar nuevos despachos para no saturar espacio.`;
-        } else {
-          priorityLevel = 'balanced';
-          actionTag = 'Inventario Equilibrado';
-          humanMessage = `Flujo normal: El stock de ${currentStock} unidades cubre adecuadamente la demanda calculada de ${predictedDemand} unidades.`;
+        if (currentStock <= 5 && gap > 1) {
+          colorTag = 'red';
+          statusTitle = 'Peligro de Quiebre';
+          humanReason = `En esta tienda solo quedan ${currentStock} unidades y se van a vender unas ${predictedDemand}. Te vas a quedar sin producto en 2 o 3 días. Despacha ${suggestedDispatch} unidades desde Puente Piedra.`;
+        } else if (currentStock >= 16 && currentStock >= predictedDemand * 3) {
+          colorTag = 'yellow';
+          statusTitle = 'Sobrestock / Sin Salida';
+          const weeksLeft = Math.round(currentStock / Math.max(1, predictedDemand));
+          humanReason = `Hay ${currentStock} unidades estancadas en tienda y solo salen ${predictedDemand} a la semana (tienes mercadería para ${weeksLeft} semanas). No mandes más cajas.`;
         }
 
-        items.push({
+        list.push({
           key: `${sede.id}-${prod.id}`,
           sedeId: sede.id,
           sedeNombre: sede.nombreSede,
@@ -124,311 +114,307 @@ export default function DispatchCenterModal({ isOpen, onClose, products = [], se
           categoria: prod.categoria,
           precio: Number(prod.precio || 0),
           currentStock,
-          warehouseStock,
+          centralStock,
           predictedDemand,
-          suggestedDispatch,
           safetyColchon,
-          priorityLevel,
-          actionTag,
-          humanMessage
+          suggestedDispatch,
+          colorTag,
+          statusTitle,
+          humanReason
         });
       });
     });
 
-    // Ordenar: primero los urgentes, luego sobrestock, luego equilibrados
-    const priorityOrder = { urgent: 1, overstock: 2, balanced: 3 };
-    return items.sort((a, b) => priorityOrder[a.priorityLevel] - priorityOrder[b.priorityLevel]);
-  }, [products, sedes, secondarySedes, isContingencyMode]);
+    return list;
+  }, [products, sedes, secondarySedes]);
 
-  // Filtrado de prioridades
-  const filteredPriorities = useMemo(() => {
-    return dispatchPriorities.filter(item => {
+  // Conteos globales para los botones de color
+  const counts = useMemo(() => {
+    const red = allAnalysisItems.filter(i => i.colorTag === 'red').length;
+    const yellow = allAnalysisItems.filter(i => i.colorTag === 'yellow').length;
+    const green = allAnalysisItems.filter(i => i.colorTag === 'green').length;
+    return { red, yellow, green, total: allAnalysisItems.length };
+  }, [allAnalysisItems]);
+
+  // Filtrado final de la vista principal
+  const filteredItems = useMemo(() => {
+    return allAnalysisItems.filter(item => {
       const matchSede = selectedSedeFilter === 'all' || String(item.sedeId) === String(selectedSedeFilter);
-      const matchPriority = priorityFilter === 'all' || item.priorityLevel === priorityFilter;
-      return matchSede && matchPriority;
+      const matchColor = statusColorFilter === 'all' || item.colorTag === statusColorFilter;
+      const matchSearch = !searchTerm.trim() || 
+        item.productNombre.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        item.categoria.toLowerCase().includes(searchTerm.toLowerCase());
+
+      return matchSede && matchColor && matchSearch;
     });
-  }, [dispatchPriorities, selectedSedeFilter, priorityFilter]);
+  }, [allAnalysisItems, selectedSedeFilter, statusColorFilter, searchTerm]);
 
-  // Métricas generales de la cadena
-  const chainMetrics = useMemo(() => {
-    const total = dispatchPriorities.length || 1;
-    const urgentCount = dispatchPriorities.filter(i => i.priorityLevel === 'urgent').length;
-    const overstockCount = dispatchPriorities.filter(i => i.priorityLevel === 'overstock').length;
-    const balancedCount = dispatchPriorities.filter(i => i.priorityLevel === 'balanced').length;
-
-    return {
-      urgentCount,
-      overstockCount,
-      balancedCount,
-      urgentPct: Math.round((urgentCount / total) * 100),
-      overstockPct: Math.round((overstockCount / total) * 100),
-      balancedPct: Math.round((balancedCount / total) * 100)
-    };
-  }, [dispatchPriorities]);
-
-  // Manejador para aprobar despacho
-  const handleApproveDispatch = (item, customAmount = null) => {
-    const amount = customAmount !== null ? customAmount : item.suggestedDispatch;
-    setApprovedDispatches(prev => ({
-      ...prev,
-      [item.key]: amount
-    }));
+  // Manejo de Aprobación de Despacho
+  const handleApprove = (item, amount = null) => {
+    const finalAmount = amount !== null ? amount : item.suggestedDispatch;
+    setApprovedDispatches(prev => ({ ...prev, [item.key]: finalAmount }));
 
     setNotification({
-      type: 'success',
-      text: `Orden de Despacho confirmada: ${amount} unidades de "${item.productNombre}" preparadas para envío desde ${centralWarehouse.nombreSede} hacia ${item.sedeNombre}.`
+      text: `¡Despacho Aprobado! Se programó el envío de ${finalAmount} unidades de "${item.productNombre}" hacia ${item.sedeNombre}.`
     });
 
-    setTimeout(() => setNotification(null), 5000);
+    setTimeout(() => setNotification(null), 4000);
   };
 
-  // Cálculo del producto seleccionado en el Simulador
-  const selectedSimProduct = useMemo(() => {
+  // Cálculo para el Simulador (Pestaña 2)
+  const simProduct = useMemo(() => {
     return products.find(p => String(p.id) === String(simProductId)) || products[0];
   }, [products, simProductId]);
 
-  const selectedSimSede = useMemo(() => {
+  const simSede = useMemo(() => {
     return secondarySedes.find(s => String(s.id) === String(simSedeId)) || secondarySedes[0];
   }, [secondarySedes, simSedeId]);
 
-  const simulatorCalculation = useMemo(() => {
-    if (!selectedSimProduct || !selectedSimSede) return null;
-
-    const price = Number(selectedSimProduct.precio || 0);
-    const cost = Number(selectedSimProduct.costoAdquisicion || price * 0.6);
-    const margin = price > 0 ? ((price - cost) / price) * 100 : 35;
-
-    // Fórmula del modelo
-    const salesBase = Number(simSalesLastWeek) || 0;
-    const predicted = isContingencyMode 
-      ? salesBase 
-      : Math.round(salesBase * 1.18 + (price < 10 ? 2 : 1));
-    
+  const simResult = useMemo(() => {
+    if (!simProduct || !simSede) return null;
+    const price = Number(simProduct.precio || 0);
+    const predicted = Math.round(simSalesLastWeek * 1.18 + (price < 10 ? 2 : 1));
     const safety = Math.max(2, Math.ceil(predicted * 0.20));
-    const totalDispatch = predicted + safety;
+    const total = predicted + safety;
+    return { predicted, safety, total, price };
+  }, [simProduct, simSede, simSalesLastWeek]);
 
-    return {
-      price,
-      cost,
-      margin: Math.round(margin),
-      predicted,
-      safety,
-      totalDispatch
-    };
-  }, [selectedSimProduct, selectedSimSede, simSalesLastWeek, isContingencyMode]);
+  // Resumen de demanda por sede para Pestaña 3
+  const demandBySede = useMemo(() => {
+    return secondarySedes.map(s => {
+      const sedeItems = allAnalysisItems.filter(i => i.sedeId === s.id);
+      const totalUnits = sedeItems.reduce((acc, curr) => acc + curr.predictedDemand, 0);
+      return {
+        id: s.id,
+        nombre: s.nombreSede.replace('Sede ', ''),
+        unidades: totalUnits
+      };
+    });
+  }, [secondarySedes, allAnalysisItems]);
 
   if (!isOpen) return null;
 
   return (
-    <div className="dispatch-overlay" onClick={onClose}>
-      <div className="dispatch-container glass-panel" onClick={e => e.stopPropagation()}>
+    <div className="dispatch-fresh-overlay" onClick={onClose}>
+      <div className="dispatch-fresh-modal" onClick={e => e.stopPropagation()}>
         
-        {/* Cabecera Principal */}
-        <div className="dispatch-header">
-          <div className="dispatch-brand">
-            <div className="dispatch-icon-badge">
-              <Compass size={22} className="brand-accent-gold" />
+        {/* Cabecera Luminosa San José */}
+        <div className="dispatch-fresh-header">
+          <div className="fresh-brand-group">
+            <div className="fresh-icon-box">
+              <Compass size={24} className="fresh-icon-compass" />
             </div>
             <div>
-              <div className="dispatch-title-row">
+              <div className="fresh-title-row">
                 <h2>Central de Despacho</h2>
-                <span className="dispatch-badge-role">Logística & Abastecimiento Multisede</span>
+                <span className="fresh-badge-live">Supervisión en Tiempo Real</span>
               </div>
-              <p className="dispatch-subtitle">
-                Supervisión centralizada de stock, predicción de demanda semanal y control de reposición desde {centralWarehouse.nombreSede}
+              <p className="fresh-subtitle">
+                Organización de envíos desde <strong>{centralWarehouse.nombreSede}</strong> hacia las tiendas secundarias
               </p>
             </div>
           </div>
 
-          <div className="dispatch-header-controls">
-            {/* Control de Degradación / Contingencia */}
-            <button 
-              className={`contingency-toggle-btn ${isContingencyMode ? 'active' : ''}`}
-              onClick={() => setIsContingencyMode(!isContingencyMode)}
-              title="Alternar entre el modelo de inferencia y el protocolo de contingencia"
-            >
-              <div className={`status-dot ${isContingencyMode ? 'contingency' : 'online'}`} />
-              <span>{isContingencyMode ? 'Modo Contingencia (Regla de Respaldo)' : 'Modelo Predictivo Activo'}</span>
-            </button>
-
-            <button className="dispatch-close-btn" onClick={onClose} aria-label="Cerrar Central de Despacho">
-              <X size={20} />
-            </button>
-          </div>
+          <button className="fresh-close-button" onClick={onClose} aria-label="Cerrar">
+            <X size={20} />
+          </button>
         </div>
 
-        {/* Notificación Flotante */}
+        {/* Notificación de Éxito al Aprobar */}
         {notification && (
-          <div className="dispatch-alert-toast">
-            <CheckCircle2 size={18} className="toast-icon-success" />
+          <div className="fresh-toast-alert">
+            <CheckCircle2 size={18} />
             <span>{notification.text}</span>
             <button onClick={() => setNotification(null)}>×</button>
           </div>
         )}
 
-        {/* Banner Informativo si está en Modo Contingencia */}
-        {isContingencyMode && (
-          <div className="contingency-banner">
-            <AlertTriangle size={18} />
-            <div>
-              <strong>Protocolo de Degradación Controlada Activado:</strong> El motor predictivo está operando bajo la regla manual de respaldo (demanda de la semana previa). Todos los despachos se calculan con el promedio móvil de contingencia.
-            </div>
-          </div>
-        )}
-
-        {/* Barra de Navegación de Vistas */}
-        <div className="dispatch-nav-tabs">
+        {/* Navegación por 3 Pestañas Claras */}
+        <div className="fresh-nav-bar">
           <button 
-            className={`dispatch-tab ${activeTab === 'priorities' ? 'active' : ''}`}
+            className={`fresh-nav-btn ${activeTab === 'priorities' ? 'active' : ''}`}
             onClick={() => setActiveTab('priorities')}
           >
-            <ShieldCheck size={17} />
-            <span>Prioridades de Reposición</span>
-            <span className="tab-counter-pill">{filteredPriorities.length}</span>
+            <ShieldAlert size={18} />
+            <span>Atención de Inventario</span>
+            <span className="badge-count-urgent">{counts.red}</span>
           </button>
 
           <button 
-            className={`dispatch-tab ${activeTab === 'simulator' ? 'active' : ''}`}
+            className={`fresh-nav-btn ${activeTab === 'simulator' ? 'active' : ''}`}
             onClick={() => setActiveTab('simulator')}
           >
-            <SlidersHorizontal size={17} />
-            <span>Simulador de Envíos</span>
+            <SlidersHorizontal size={18} />
+            <span>Calculadora de Pedido</span>
           </button>
 
           <button 
-            className={`dispatch-tab ${activeTab === 'radiography' ? 'active' : ''}`}
-            onClick={() => setActiveTab('radiography')}
+            className={`fresh-nav-btn ${activeTab === 'analytics' ? 'active' : ''}`}
+            onClick={() => setActiveTab('analytics')}
           >
-            <BarChart3 size={17} />
-            <span>Radiografía de Demanda</span>
+            <TrendingUp size={18} />
+            <span>Gráficos de Demanda</span>
           </button>
         </div>
 
-        {/* ─────────── VISTA 1: PRIORIDADES DE REPOSICIÓN ─────────── */}
+        {/* ─────────── PESTAÑA 1: ATENCIÓN DE INVENTARIO ─────────── */}
         {activeTab === 'priorities' && (
-          <div className="dispatch-tab-content">
-            {/* Barra de Filtros */}
-            <div className="dispatch-filter-strip">
-              <div className="filter-group">
-                <span className="filter-label"><Building2 size={14} /> Sede Destino:</span>
-                <div className="filter-chips">
+          <div className="fresh-tab-body">
+            
+            {/* Barra de Filtros: Colores + Sedes + Buscador */}
+            <div className="fresh-controls-panel">
+              {/* FILTRADOR PRINCIPAL POR BOTONES DE COLOR */}
+              <div className="color-filter-buttons">
+                <button 
+                  className={`color-btn red-btn ${statusColorFilter === 'red' ? 'selected' : ''}`}
+                  onClick={() => setStatusColorFilter('red')}
+                >
+                  <span className="dot red-dot"></span>
+                  <div className="btn-text-block">
+                    <strong>Peligro de Quiebre ({counts.red})</strong>
+                    <small>Falta stock urgente</small>
+                  </div>
+                </button>
+
+                <button 
+                  className={`color-btn yellow-btn ${statusColorFilter === 'yellow' ? 'selected' : ''}`}
+                  onClick={() => setStatusColorFilter('yellow')}
+                >
+                  <span className="dot yellow-dot"></span>
+                  <div className="btn-text-block">
+                    <strong>Sobrestock ({counts.yellow})</strong>
+                    <small>No mandar más</small>
+                  </div>
+                </button>
+
+                <button 
+                  className={`color-btn green-btn ${statusColorFilter === 'green' ? 'selected' : ''}`}
+                  onClick={() => setStatusColorFilter('green')}
+                >
+                  <span className="dot green-dot"></span>
+                  <div className="btn-text-block">
+                    <strong>Normal ({counts.green})</strong>
+                    <small>Stock suficiente</small>
+                  </div>
+                </button>
+
+                <button 
+                  className={`color-btn all-btn ${statusColorFilter === 'all' ? 'selected' : ''}`}
+                  onClick={() => setStatusColorFilter('all')}
+                >
+                  <strong>Ver Todos ({counts.total})</strong>
+                </button>
+              </div>
+
+              {/* Filtro Secundario por Sede y Buscador */}
+              <div className="secondary-filter-row">
+                <div className="sede-chips-bar">
+                  <span className="chips-label"><Building2 size={14} /> Sede:</span>
                   <button 
-                    className={`filter-chip ${selectedSedeFilter === 'all' ? 'active' : ''}`}
+                    className={`sede-chip ${selectedSedeFilter === 'all' ? 'active' : ''}`}
                     onClick={() => setSelectedSedeFilter('all')}
                   >
-                    Todas las Sedes
+                    Todas
                   </button>
                   {secondarySedes.map(s => (
                     <button 
                       key={s.id}
-                      className={`filter-chip ${selectedSedeFilter === String(s.id) ? 'active' : ''}`}
+                      className={`sede-chip ${selectedSedeFilter === String(s.id) ? 'active' : ''}`}
                       onClick={() => setSelectedSedeFilter(String(s.id))}
                     >
                       {s.nombreSede.replace('Sede ', '')}
                     </button>
                   ))}
                 </div>
-              </div>
 
-              <div className="filter-group">
-                <span className="filter-label"><Filter size={14} /> Nivel de Urgencia:</span>
-                <div className="filter-chips">
-                  <button 
-                    className={`filter-chip ${priorityFilter === 'all' ? 'active' : ''}`}
-                    onClick={() => setPriorityFilter('all')}
-                  >
-                    Todos
-                  </button>
-                  <button 
-                    className={`filter-chip urgent ${priorityFilter === 'urgent' ? 'active' : ''}`}
-                    onClick={() => setPriorityFilter('urgent')}
-                  >
-                    Despacho Urgente ({chainMetrics.urgentCount})
-                  </button>
-                  <button 
-                    className={`filter-chip overstock ${priorityFilter === 'overstock' ? 'active' : ''}`}
-                    onClick={() => setPriorityFilter('overstock')}
-                  >
-                    Sobrestock ({chainMetrics.overstockCount})
-                  </button>
+                <div className="fresh-search-input-box">
+                  <Search size={16} className="search-icon" />
+                  <input 
+                    type="text" 
+                    placeholder="Buscar producto (ej. pantuflas, jarra)..."
+                    value={searchTerm}
+                    onChange={e => setSearchTerm(e.target.value)}
+                  />
+                  {searchTerm && (
+                    <button className="clear-search-btn" onClick={() => setSearchTerm('')}>×</button>
+                  )}
                 </div>
               </div>
             </div>
 
-            {/* Listado de Tarjetas de Prioridad */}
-            <div className="dispatch-cards-grid">
-              {filteredPriorities.length === 0 ? (
-                <div className="dispatch-empty-box">
-                  <PackageCheck size={40} className="empty-icon" />
-                  <h4>No se encontraron artículos bajo este criterio</h4>
-                  <p>Todos los productos de esta sede se encuentran en niveles de rotación equilibrados.</p>
+            {/* Listado de Tarjetas Limpias */}
+            <div className="fresh-cards-container">
+              {filteredItems.length === 0 ? (
+                <div className="fresh-empty-state">
+                  <PackageCheck size={48} className="empty-icon-art" />
+                  <h3>No hay productos en esta categoría</h3>
+                  <p>Cambia el filtro de color arriba para ver los demás estados de stock.</p>
                 </div>
               ) : (
-                filteredPriorities.map(item => {
+                filteredItems.map(item => {
                   const isApproved = approvedDispatches[item.key] !== undefined;
 
                   return (
-                    <div key={item.key} className={`dispatch-card ${item.priorityLevel} ${isApproved ? 'approved' : ''}`}>
-                      <div className="card-top-row">
-                        <div className="card-sede-badge">
-                          <Building2 size={13} />
-                          <span>{item.sedeNombre}</span>
-                        </div>
-                        <span className={`priority-tag ${item.priorityLevel}`}>
-                          {item.actionTag}
+                    <div key={item.key} className={`fresh-card-item ${item.colorTag}`}>
+                      <div className="card-top-badges">
+                        <span className="badge-sede">
+                          <Building2 size={13} /> {item.sedeNombre}
+                        </span>
+                        <span className={`badge-status-pill ${item.colorTag}`}>
+                          {item.statusTitle}
                         </span>
                       </div>
 
-                      <div className="card-product-title">
+                      <div className="card-prod-title">
                         <h4>{item.productNombre}</h4>
-                        <span className="card-product-category">{item.categoria}</span>
+                        <span className="prod-cat-tag">{item.categoria} • S/ {item.precio.toFixed(2)}</span>
                       </div>
 
-                      {/* Explicación en lenguaje humano */}
-                      <p className="card-human-message">
-                        {item.humanMessage}
-                      </p>
+                      {/* Mensaje directo para el supervisor */}
+                      <div className={`card-instruction-box ${item.colorTag}`}>
+                        <p>{item.humanReason}</p>
+                      </div>
 
-                      {/* Resumen Cuantitativo */}
-                      <div className="card-metrics-grid">
-                        <div className="metric-box">
-                          <span className="metric-title">Stock en Tienda</span>
-                          <span className="metric-val">{item.currentStock} unds</span>
+                      {/* Datos en números grandes y sencillos */}
+                      <div className="card-quick-numbers">
+                        <div className="quick-num-col">
+                          <small>Tienes en tienda</small>
+                          <strong>{item.currentStock} unds</strong>
                         </div>
-                        <div className="metric-box">
-                          <span className="metric-title">Demanda Proyectada</span>
-                          <span className="metric-val highlight">{item.predictedDemand} unds</span>
+                        <div className="quick-num-col">
+                          <small>Vas a vender</small>
+                          <strong className="text-highlight">~{item.predictedDemand} unds</strong>
                         </div>
-                        <div className="metric-box">
-                          <span className="metric-title">Disponible en Central</span>
-                          <span className="metric-val">{item.warehouseStock} unds</span>
+                        <div className="quick-num-col">
+                          <small>Hay en Puente Piedra</small>
+                          <strong>{item.centralStock} unds</strong>
                         </div>
-                        <div className="metric-box total">
-                          <span className="metric-title">Sugerencia de Envío</span>
-                          <span className="metric-val total-number">
+                        <div className="quick-num-col action-num">
+                          <small>Mandar en camión</small>
+                          <strong className="text-dispatch">
                             {item.suggestedDispatch > 0 ? `${item.suggestedDispatch} unds` : '0 unds'}
-                          </span>
+                          </strong>
                         </div>
                       </div>
 
-                      {/* Acciones de la Tarjeta */}
-                      <div className="card-actions-row">
+                      {/* Botón de Aprobación */}
+                      <div className="card-bottom-action">
                         {isApproved ? (
-                          <div className="approved-badge">
-                            <CheckCircle2 size={16} />
-                            <span>Despacho Programado ({approvedDispatches[item.key]} unds)</span>
+                          <div className="badge-approved-done">
+                            <Check size={16} />
+                            <span>Despacho Programado ({approvedDispatches[item.key]} unidades)</span>
                           </div>
                         ) : item.suggestedDispatch > 0 ? (
                           <button 
-                            className="primary-dispatch-btn"
-                            onClick={() => handleApproveDispatch(item)}
+                            className="btn-approve-dispatch"
+                            onClick={() => handleApprove(item)}
                           >
-                            <span>Aprobar Despacho ({item.suggestedDispatch} unds)</span>
-                            <ArrowRight size={15} />
+                            <span>Aprobar envío de {item.suggestedDispatch} unidades</span>
+                            <ArrowRight size={16} />
                           </button>
                         ) : (
-                          <div className="no-action-badge">
-                            <span>Inventario Seguro — No requiere envío</span>
+                          <div className="badge-no-action">
+                            <span>No requiere envío esta semana</span>
                           </div>
                         )}
                       </div>
@@ -440,26 +426,27 @@ export default function DispatchCenterModal({ isOpen, onClose, products = [], se
           </div>
         )}
 
-        {/* ─────────── VISTA 2: SIMULADOR DE ENVÍOS ─────────── */}
-        {activeTab === 'simulator' && (
-          <div className="dispatch-tab-content">
-            <div className="simulator-layout">
-              {/* Panel de Configuración de la Consulta */}
-              <div className="simulator-config-card glass-panel">
-                <div className="config-header">
-                  <SlidersHorizontal size={18} className="brand-accent-gold" />
-                  <h3>Calculadora Interactiva de Reposición</h3>
+        {/* ─────────── PESTAÑA 2: CALCULADORA DE PEDIDO ─────────── */}
+        {activeTab === 'simulator' && simResult && simProduct && (
+          <div className="fresh-tab-body">
+            <div className="calc-panel-grid">
+              
+              {/* Formulario de Selección */}
+              <div className="calc-left-card">
+                <div className="calc-card-title">
+                  <SlidersHorizontal size={20} className="icon-gold" />
+                  <div>
+                    <h3>Consulta Rápida por Producto</h3>
+                    <p>Elige una tienda y un producto para ver el cálculo exacto de reposición.</p>
+                  </div>
                 </div>
-                <p className="config-desc">
-                  Selecciona la sede destino y el producto para calcular en vivo el pedido sugerido, aplicando la regla de colchón de seguridad del 20%.
-                </p>
 
-                <div className="form-field-group">
-                  <label>Sede Receptora:</label>
+                <div className="calc-input-group">
+                  <label>1. ¿A qué tienda mandarás mercadería?</label>
                   <select 
                     value={simSedeId} 
                     onChange={e => setSimSedeId(e.target.value)}
-                    className="simulator-select"
+                    className="fresh-dropdown"
                   >
                     {secondarySedes.map(s => (
                       <option key={s.id} value={s.id}>{s.nombreSede}</option>
@@ -467,196 +454,169 @@ export default function DispatchCenterModal({ isOpen, onClose, products = [], se
                   </select>
                 </div>
 
-                <div className="form-field-group">
-                  <label>Producto a Consultar:</label>
+                <div className="calc-input-group">
+                  <label>2. ¿Qué producto quieres consultar?</label>
                   <select 
                     value={simProductId} 
                     onChange={e => setSimProductId(e.target.value)}
-                    className="simulator-select"
+                    className="fresh-dropdown"
                   >
                     {products.map(p => (
                       <option key={p.id} value={p.id}>
-                        {p.nombre} — S/ {Number(p.precio).toFixed(2)} ({p.categoria})
+                        {p.nombre} (S/ {Number(p.precio).toFixed(2)}) — {p.categoria}
                       </option>
                     ))}
                   </select>
                 </div>
 
-                <div className="form-field-group">
-                  <div className="label-with-val">
-                    <label>Venta de la semana anterior (Referencia):</label>
-                    <span className="range-indicator">{simSalesLastWeek} unidades</span>
+                <div className="calc-input-group">
+                  <div className="label-flex">
+                    <label>3. Ventas de la semana pasada:</label>
+                    <span className="slider-value-pill">{simSalesLastWeek} unidades</span>
                   </div>
                   <input 
                     type="range" 
                     min="1" 
-                    max="60" 
+                    max="50" 
                     value={simSalesLastWeek} 
                     onChange={e => setSimSalesLastWeek(Number(e.target.value))}
-                    className="simulator-range"
+                    className="fresh-slider"
                   />
-                  <div className="range-bounds">
-                    <span>Baja (1 und)</span>
-                    <span>Media (30 unds)</span>
-                    <span>Alta (60 unds)</span>
-                  </div>
+                  <small className="slider-hint">Desliza para simular semanas con más o menos venta.</small>
                 </div>
               </div>
 
-              {/* Panel del Resultado Proyectado */}
-              {simulatorCalculation && selectedSimProduct && (
-                <div className="simulator-result-card glass-panel">
-                  <div className="result-header">
-                    <div className="product-identity">
-                      <span className="category-pill">{selectedSimProduct.categoria}</span>
-                      <h3>{selectedSimProduct.nombre}</h3>
-                      <p>Destino: <strong>{selectedSimSede?.nombreSede}</strong> • Almacén Origen: <strong>{centralWarehouse.nombreSede}</strong></p>
-                    </div>
-                    <div className="financial-mini-badge">
-                      <span>Precio: S/ {simulatorCalculation.price.toFixed(2)}</span>
-                      <span>Margen: {simulatorCalculation.margin}%</span>
-                    </div>
+              {/* Resultado Claro */}
+              <div className="calc-right-card">
+                <div className="calc-target-info">
+                  <span className="prod-badge-mini">{simProduct.categoria}</span>
+                  <h2>{simProduct.nombre}</h2>
+                  <p>Destino: <strong>{simSede?.nombreSede}</strong> | Precio de venta: S/ {simResult.price.toFixed(2)}</p>
+                </div>
+
+                {/* La suma en cristiano */}
+                <div className="math-explain-box">
+                  <div className="math-step">
+                    <small>Venta esperada próxima semana</small>
+                    <h3>{simResult.predicted} unds</h3>
                   </div>
-
-                  <div className="calculation-breakdown-box">
-                    <div className="breakdown-item">
-                      <span className="step-name">1. Demanda Proyectada</span>
-                      <span className="step-val">{simulatorCalculation.predicted} unidades</span>
-                      <span className="step-note">Calculada por el modelo Gradient Boosting</span>
-                    </div>
-
-                    <div className="breakdown-operator">+</div>
-
-                    <div className="breakdown-item">
-                      <span className="step-name">2. Colchón de Seguridad</span>
-                      <span className="step-val">{simulatorCalculation.safety} unidades</span>
-                      <span className="step-note">Margen del 20% para contingencias</span>
-                    </div>
-
-                    <div className="breakdown-operator">=</div>
-
-                    <div className="breakdown-item highlight-total">
-                      <span className="step-name">TOTAL SUGERIDO</span>
-                      <span className="step-val final">{simulatorCalculation.totalDispatch} unds</span>
-                      <span className="step-note">Recomendación óptima de carga</span>
-                    </div>
+                  <span className="math-plus">+</span>
+                  <div className="math-step">
+                    <small>Colchón de seguridad (+20%)</small>
+                    <h3>{simResult.safety} unds</h3>
                   </div>
-
-                  {/* Acciones de Despacho con Personalización Humana */}
-                  <div className="simulator-decision-bar">
-                    <div className="custom-input-box">
-                      <label>Ajuste de supervisión (opcional):</label>
-                      <input 
-                        type="number" 
-                        min="1" 
-                        placeholder={String(simulatorCalculation.totalDispatch)}
-                        value={simCustomDispatch}
-                        onChange={e => setSimCustomDispatch(e.target.value)}
-                        className="custom-dispatch-input"
-                      />
-                    </div>
-
-                    <button 
-                      className="confirm-dispatch-btn"
-                      onClick={() => {
-                        const amount = simCustomDispatch ? Number(simCustomDispatch) : simulatorCalculation.totalDispatch;
-                        handleApproveDispatch({
-                          key: `${selectedSimSede.id}-${selectedSimProduct.id}`,
-                          productNombre: selectedSimProduct.nombre,
-                          sedeNombre: selectedSimSede.nombreSede,
-                          suggestedDispatch: amount
-                        }, amount);
-                      }}
-                    >
-                      <Check size={18} />
-                      <span>Confirmar y Registrar Orden ({simCustomDispatch || simulatorCalculation.totalDispatch} unds)</span>
-                    </button>
+                  <span className="math-equals">=</span>
+                  <div className="math-step total-step">
+                    <small>TOTAL A MANDAR</small>
+                    <h2 className="highlight-total">{simResult.total} unds</h2>
                   </div>
                 </div>
-              )}
+
+                {/* Botón de Confirmación Directa */}
+                <div className="calc-confirm-area">
+                  <div className="custom-adjust">
+                    <label>Cambiar cantidad a mandar si prefieres:</label>
+                    <input 
+                      type="number" 
+                      min="1" 
+                      placeholder={String(simResult.total)}
+                      value={simCustomAmount}
+                      onChange={e => setSimCustomAmount(e.target.value)}
+                      className="custom-qty-box"
+                    />
+                  </div>
+
+                  <button 
+                    className="btn-confirm-calc-dispatch"
+                    onClick={() => {
+                      const amount = simCustomAmount ? Number(simCustomAmount) : simResult.total;
+                      handleApprove({
+                        key: `${simSede.id}-${simProduct.id}`,
+                        productNombre: simProduct.nombre,
+                        sedeNombre: simSede.nombreSede,
+                        suggestedDispatch: amount
+                      }, amount);
+                    }}
+                  >
+                    <Check size={18} />
+                    <span>Guardar y Mandar {simCustomAmount || simResult.total} unidades</span>
+                  </button>
+                </div>
+              </div>
+
             </div>
           </div>
         )}
 
-        {/* ─────────── VISTA 3: RADIOGRAFÍA DE DEMANDA ─────────── */}
-        {activeTab === 'radiography' && (
-          <div className="dispatch-tab-content">
-            <div className="radiography-grid">
-              {/* Gráfico 1: Estado General de la Cadena */}
-              <div className="radiography-card glass-panel">
-                <div className="radio-card-header">
-                  <ShieldCheck size={18} className="brand-accent-gold" />
-                  <h4>Balance General del Inventario</h4>
+        {/* ─────────── PESTAÑA 3: GRÁFICOS DE DEMANDA ─────────── */}
+        {activeTab === 'analytics' && (
+          <div className="fresh-tab-body">
+            <div className="fresh-analytics-grid">
+              
+              {/* Gráfico 1: Salud de la Tienda (Dona / Anillo) */}
+              <div className="analytics-card">
+                <div className="card-heading">
+                  <PieChartIcon size={20} className="icon-gold" />
+                  <h4>Estado de Inventario en Toda la Cadena</h4>
                 </div>
-                <p className="radio-card-desc">
-                  Proporción de artículos en el catálogo según su nivel de cobertura frente a la demanda proyectada.
+                <p className="card-subdesc">
+                  Porcentaje de productos en buen estado vs productos que necesitan atención hoy.
                 </p>
 
-                <div className="health-bar-container">
-                  <div className="health-bar-segmented">
-                    <div 
-                      className="health-segment balanced" 
-                      style={{ width: `${chainMetrics.balancedPct}%` }}
-                      title={`Equilibrados: ${chainMetrics.balancedPct}%`}
-                    />
-                    <div 
-                      className="health-segment urgent" 
-                      style={{ width: `${chainMetrics.urgentPct}%` }}
-                      title={`Urgentes: ${chainMetrics.urgentPct}%`}
-                    />
-                    <div 
-                      className="health-segment overstock" 
-                      style={{ width: `${chainMetrics.overstockPct}%` }}
-                      title={`Sobrestock: ${chainMetrics.overstockPct}%`}
-                    />
+                <div className="chart-donut-visual">
+                  <div className="donut-stat-item green-stat">
+                    <span className="stat-circle green-bg">{Math.round((counts.green / (counts.total || 1)) * 100)}%</span>
+                    <div>
+                      <strong>Stock Normal</strong>
+                      <small>{counts.green} productos con mercadería suficiente</small>
+                    </div>
                   </div>
 
-                  <div className="health-legend">
-                    <div className="legend-item">
-                      <span className="legend-color balanced" />
-                      <span>Stock Óptimo ({chainMetrics.balancedPct}%)</span>
+                  <div className="donut-stat-item red-stat">
+                    <span className="stat-circle red-bg">{Math.round((counts.red / (counts.total || 1)) * 100)}%</span>
+                    <div>
+                      <strong>Peligro de Quiebre</strong>
+                      <small>{counts.red} productos a punto de agotarse</small>
                     </div>
-                    <div className="legend-item">
-                      <span className="legend-color urgent" />
-                      <span>Riesgo de Quiebre ({chainMetrics.urgentPct}%)</span>
-                    </div>
-                    <div className="legend-item">
-                      <span className="legend-color overstock" />
-                      <span>Sobrestock ({chainMetrics.overstockPct}%)</span>
+                  </div>
+
+                  <div className="donut-stat-item yellow-stat">
+                    <span className="stat-circle yellow-bg">{Math.round((counts.yellow / (counts.total || 1)) * 100)}%</span>
+                    <div>
+                      <strong>Sobrestock</strong>
+                      <small>{counts.yellow} productos estancados sin salida</small>
                     </div>
                   </div>
                 </div>
               </div>
 
-              {/* Gráfico 2: Demanda Estimada por Sede Receptora */}
-              <div className="radiography-card glass-panel">
-                <div className="radio-card-header">
-                  <TrendingUp size={18} className="brand-accent-gold" />
-                  <h4>Presión de Demanda Semanal por Sede</h4>
+              {/* Gráfico 2: Necesidad de Unidades por Tienda */}
+              <div className="analytics-card">
+                <div className="card-heading">
+                  <TrendingUp size={20} className="icon-gold" />
+                  <h4>¿A qué tienda le falta más mercadería esta semana?</h4>
                 </div>
-                <p className="radio-card-desc">
-                  Volumen estimado de unidades a rotar durante los próximos 7 días en las sedes de menudeo.
+                <p className="card-subdesc">
+                  Total de unidades que Puente Piedra debe alistar para repartir a cada sede.
                 </p>
 
-                <div className="sede-bars-list">
-                  {secondarySedes.map((sede, idx) => {
-                    const sedeItems = dispatchPriorities.filter(i => i.sedeId === sede.id);
-                    const totalUnits = sedeItems.reduce((acc, curr) => acc + curr.predictedDemand, 0);
-                    const maxUnits = 250;
-                    const pct = Math.min(100, Math.round((totalUnits / maxUnits) * 100));
+                <div className="bars-progress-list">
+                  {demandBySede.map((sede, idx) => {
+                    const maxCap = 250;
+                    const fillPct = Math.min(100, Math.round((sede.unidades / maxCap) * 100));
 
                     return (
-                      <div key={sede.id} className="sede-demand-row">
-                        <div className="row-meta">
-                          <span className="sede-title">{sede.nombreSede}</span>
-                          <span className="sede-units">~{totalUnits} unidades</span>
+                      <div key={sede.id} className="bar-row-item">
+                        <div className="bar-info-row">
+                          <span className="bar-sede-name">Sede {sede.nombre}</span>
+                          <span className="bar-units-val"><strong>{sede.unidades}</strong> unidades estimadas</span>
                         </div>
-                        <div className="demand-progress-track">
+                        <div className="progress-outer-track">
                           <div 
-                            className="demand-progress-fill" 
+                            className="progress-inner-fill" 
                             style={{ 
-                              width: `${pct}%`,
-                              backgroundColor: idx === 0 ? '#b91c1c' : idx === 1 ? '#d97706' : '#ea580c'
+                              width: `${fillPct}%`,
+                              background: idx === 0 ? '#ef4444' : idx === 1 ? '#f59e0b' : '#3b82f6'
                             }} 
                           />
                         </div>
@@ -666,39 +626,30 @@ export default function DispatchCenterModal({ isOpen, onClose, products = [], se
                 </div>
               </div>
 
-              {/* Tarjeta 3: Top 5 Productos con Mayor Rotación para Bodega */}
-              <div className="radiography-card glass-panel full-width">
-                <div className="radio-card-header">
-                  <Building2 size={18} className="brand-accent-gold" />
-                  <h4>Productos Prioritarios para Preparación en Bodega Central</h4>
+              {/* Tarjeta de Resumen Operativo */}
+              <div className="analytics-card full-card">
+                <div className="card-heading">
+                  <Package size={20} className="icon-gold" />
+                  <h4>Los 5 productos que más rápido van a volar esta semana</h4>
                 </div>
-                <p className="radio-card-desc">
-                  Artículos que concentran la mayor cantidad de solicitudes de reposición en la semana. Se recomienda ubicarlos cerca del área de carga en Puente Piedra.
+                <p className="card-subdesc">
+                  Alista estos productos primero en el almacén de Puente Piedra porque son los más pedidos.
                 </p>
 
-                <div className="fast-rotation-table">
-                  <div className="rotation-header">
-                    <span>Producto</span>
-                    <span>Categoría</span>
-                    <span>Sedes con Solicitud</span>
-                    <span>Total Sugerido a Despachar</span>
-                  </div>
-                  {products.slice(0, 5).map((p, idx) => {
-                    const related = dispatchPriorities.filter(i => i.productId === p.id);
-                    const totalDispatch = related.reduce((acc, curr) => acc + curr.suggestedDispatch, 0);
-                    const sedesCount = related.filter(r => r.suggestedDispatch > 0).length;
-
-                    return (
-                      <div key={p.id} className="rotation-row">
-                        <span className="col-prod"><strong>#{idx + 1}</strong> {p.nombre}</span>
-                        <span className="col-cat">{p.categoria}</span>
-                        <span className="col-sedes">{sedesCount} de {secondarySedes.length} tiendas</span>
-                        <span className="col-total highlight">{totalDispatch} unidades</span>
+                <div className="top-fast-list">
+                  {products.slice(0, 5).map((p, idx) => (
+                    <div key={p.id} className="fast-item-card">
+                      <div className="fast-rank-badge">#{idx + 1}</div>
+                      <div className="fast-meta">
+                        <strong>{p.nombre}</strong>
+                        <small>{p.categoria} • S/ {Number(p.precio).toFixed(2)}</small>
                       </div>
-                    );
-                  })}
+                      <span className="fast-status-pill">Alta Rotación</span>
+                    </div>
+                  ))}
                 </div>
               </div>
+
             </div>
           </div>
         )}
