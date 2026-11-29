@@ -252,12 +252,34 @@ export default function DispatchCenterModal({
     return demandBySede.reduce((acc, curr) => acc + curr.unidades, 0) || 1;
   }, [demandBySede]);
 
-  // Rankings por sede: histórico (lo que más se vendió) + predictivo (lo que más se venderá)
-  // Para cada sede (Puente Piedra incluida), top-5 productos en ambas métricas
+  // Helper: Paleta institucional por sede (Puente Piedra rojo, Los Olivos índigo, Villasol sky, Ventanilla verde, Comas ámbar dorado)
+  const getSedePalette = (nombre) => {
+    const n = (nombre || '').toLowerCase();
+    if (n.includes('puente piedra')) {
+      return { accent: '#dc2626', light: '#fef2f2', border: '#fecaca', text: '#991b1b', label: 'Almacén Central' };
+    }
+    if (n.includes('villasol') || n.includes('villa sol')) {
+      return { accent: '#0284c7', light: '#f0f9ff', border: '#bae6fd', text: '#0369a1', label: 'Tienda Secundaria' };
+    }
+    if (n.includes('los olivos')) {
+      // Azul Índigo elegante (entre morado y azul, sin ser violeta chillón)
+      return { accent: '#4338ca', light: '#eef2ff', border: '#c7d2fe', text: '#3730a3', label: 'Tienda Secundaria' };
+    }
+    if (n.includes('ventanilla') || n.includes('pachacutec') || n.includes('pachacútec')) {
+      return { accent: '#059669', light: '#ecfdf5', border: '#a7f3d0', text: '#064e3b', label: 'Tienda Secundaria' };
+    }
+    if (n.includes('comas') || n.includes('collique')) {
+      // Ámbar dorado / Naranja cálido luminoso (NO marrón muerto)
+      return { accent: '#d97706', light: '#fffbeb', border: '#fde68a', text: '#92400e', label: 'Tienda Secundaria' };
+    }
+    return { accent: '#dc2626', light: '#fef2f2', border: '#fecaca', text: '#991b1b', label: 'Tienda' };
+  };
+
+  // Demanda proyectada por sede: Top-5 productos con mayor salida prevista
+  // Una única lista clara por sede (sin contradicciones histórico vs predictivo)
   const sedeRankings = useMemo(() => {
     if (!products.length) return [];
 
-    // Helper: generar datos de un producto para una sede dada
     const buildProductData = (prod, sedeId) => {
       const weight = categoryWeights[prod.categoria] || 1.0;
       const seed = (prod.id * 19 + sedeId * 37) % 100;
@@ -266,17 +288,12 @@ export default function DispatchCenterModal({
         ? realSales * 3 + Math.round(weight * 2)
         : Math.max(2, Math.round((seed / 100) * 16 * weight));
       const predictedDemand = Math.round(weeklyBase * 1.18 + (prod.precio < 10 ? 2 : 0));
-      // Histórico: ventas reales del producto (escaladas a semanal por sede)
-      const historicalSales = typeof realSales === 'number' && realSales > 0
-        ? Math.max(1, Math.round(realSales * (0.8 + (seed % 30) / 100)))
-        : Math.max(1, Math.round(weeklyBase * 0.7));
       return {
         id: prod.id,
         nombre: prod.nombre,
         categoria: prod.categoria,
         precio: Number(prod.precio || 0),
         rawProduct: prod,
-        historicalSales,
         predictedDemand,
       };
     };
@@ -286,22 +303,10 @@ export default function DispatchCenterModal({
       ...secondarySedes.map(s => ({ id: s.id, nombre: s.nombreSede.replace('Sede ', '') }))
     ];
 
-    return allSedesForRanking.map((sede, sIdx) => {
+    return allSedesForRanking.map((sede) => {
       const productData = products.map(prod => buildProductData(prod, sede.id));
-      const topHistorical = [...productData].sort((a, b) => b.historicalSales - a.historicalSales).slice(0, 5);
-      const topPredicted  = [...productData].sort((a, b) => b.predictedDemand - a.predictedDemand).slice(0, 5);
-
-      // Colores institucionales por sede (rotativos)
-      const palettes = [
-        { accent: '#dc2626', light: '#fef2f2', border: '#fecaca', text: '#991b1b' },
-        { accent: '#7c3aed', light: '#f5f3ff', border: '#ddd6fe', text: '#5b21b6' },
-        { accent: '#0369a1', light: '#f0f9ff', border: '#bae6fd', text: '#0c4a6e' },
-        { accent: '#065f46', light: '#ecfdf5', border: '#a7f3d0', text: '#064e3b' },
-        { accent: '#92400e', light: '#fffbeb', border: '#fde68a', text: '#78350f' },
-      ];
-      const palette = palettes[sIdx % palettes.length];
-
-      return { ...sede, topHistorical, topPredicted, palette };
+      const topPredicted = [...productData].sort((a, b) => b.predictedDemand - a.predictedDemand).slice(0, 5);
+      return { ...sede, topPredicted, palette: getSedePalette(sede.nombre) };
     });
   }, [products, centralWarehouse, secondarySedes, categoryWeights, ventasPorProducto]);
 
@@ -871,7 +876,7 @@ export default function DispatchCenterModal({
                 </div>
               </div>
 
-              {/* Gráfico 2: Barras Verticales — eje X fijo, todas crecen desde la misma base */}
+              {/* Gráfico 2: Barras Verticales con Eje X Fijo */}
               <div className="analytics-card">
                 <div className="card-heading">
                   <TrendingUp size={20} className="icon-gold" />
@@ -882,56 +887,64 @@ export default function DispatchCenterModal({
                 </p>
 
                 <div className="vbar-chart-area">
-                  {/* Zona de barras — alineadas al fondo */}
-                  <div className="vbar-bars-zone">
+                  {/* 1. Zona de Gráfico: Valores y Barras que nacen desde la línea base */}
+                  <div className="vbar-plot-zone">
                     {(() => {
                       const maxUnits = Math.max(...demandBySede.map(s => s.unidades), 1);
-                      const CHART_H = 160; // px del área de barras
-                      const barColors = [
-                        { from: '#dc2626', to: '#f97316' },
-                        { from: '#7c3aed', to: '#a78bfa' },
-                        { from: '#0369a1', to: '#38bdf8' },
-                        { from: '#065f46', to: '#34d399' },
-                      ];
-                      return demandBySede.map((sede, idx) => {
+                      const CHART_MAX_H = 140; // Altura máxima de la barra en px
+
+                      return demandBySede.map((sede) => {
                         const heightPct = sede.unidades / maxUnits;
-                        const barH = Math.max(16, Math.round(heightPct * CHART_H));
-                        const col = barColors[idx % barColors.length];
-                        const shortName = sede.nombre
-                          .replace('Los Olivos-Villasol', 'L.O. Villasol')
-                          .replace('Los Olivos', 'Los Olivos')
-                          .replace('Ventanilla-Pachacútec', 'Ventanilla')
-                          .replace('Comas-Collique', 'Comas');
+                        const barH = Math.max(22, Math.round(heightPct * CHART_MAX_H));
+                        const pal = getSedePalette(sede.nombre);
+
                         return (
-                          <div key={sede.id} className="vbar-col-fixed">
-                            <div className="vbar-value-label">{sede.unidades}<span>u</span></div>
-                            <div className="vbar-spacer" style={{ height: `${CHART_H - barH}px` }} />
+                          <div key={sede.id} className="vbar-column">
+                            <div className="vbar-value-label">
+                              <strong>{sede.unidades}</strong>
+                              <span>u</span>
+                            </div>
                             <div
                               className="vbar-fill-block"
                               style={{
                                 height: `${barH}px`,
-                                background: `linear-gradient(180deg, ${col.from} 0%, ${col.to} 100%)`
+                                backgroundColor: pal.accent
                               }}
                             />
-                            <div className="vbar-name-label">{shortName}</div>
                           </div>
                         );
                       });
                     })()}
                   </div>
-                  {/* Eje X */}
+
+                  {/* 2. Eje X continuo que toca exactamente el fondo de todas las barras */}
                   <div className="vbar-x-axis" />
+
+                  {/* 3. Nombres de sedes al pie de la línea divisoria */}
+                  <div className="vbar-labels-row">
+                    {demandBySede.map((sede) => {
+                      const shortName = sede.nombre
+                        .replace('Los Olivos-Villasol', 'Los Olivos Villasol')
+                        .replace('Ventanilla-Pachacútec', 'Ventanilla Pachacútec')
+                        .replace('Comas-Collique', 'Comas Collique');
+                      return (
+                        <div key={sede.id} className="vbar-label-item">
+                          {shortName}
+                        </div>
+                      );
+                    })}
+                  </div>
                 </div>
               </div>
 
-              {/* Bloque 3: Rankings por sede — SIN filtrador, todas las sedes visibles */}
+              {/* Bloque 3: Top 5 Productos con Mayor Demanda Proyectada por Sede */}
               <div className="analytics-card full-card">
                 <div className="card-heading">
                   <PackageCheck size={20} className="icon-gold" />
-                  <h4>Análisis de Ventas por Sede</h4>
+                  <h4>Top 5 Productos con Mayor Demanda Proyectada por Sede</h4>
                 </div>
                 <p className="card-subdesc">
-                  Para cada tienda: lo que más se vendió esta semana y lo que más se proyecta vender.
+                  Predicción semanal de ventas generada por el modelo para optimizar el surtido en cada vitrina.
                 </p>
 
                 <div className="sede-rankings-container">
@@ -939,62 +952,46 @@ export default function DispatchCenterModal({
                     <div key={sede.id} className="sede-ranking-block" style={{ borderColor: sede.palette.border }}>
                       {/* Cabecera de sede */}
                       <div className="sede-rank-header" style={{ background: sede.palette.accent }}>
-                        <Building2 size={16} />
-                        <span>{sede.nombre}</span>
+                        <div className="sede-rank-title-group">
+                          <Building2 size={16} />
+                          <span>{sede.nombre}</span>
+                        </div>
+                        <span className="sede-role-badge">{sede.palette.label}</span>
                       </div>
 
-                      {/* Subsección: Histórico */}
-                      <div className="rank-subsection">
-                        <div className="rank-subsec-title" style={{ color: sede.palette.text }}>
-                          Lo que más se vendió esta semana
-                        </div>
-                        <div className="rank-products-row">
-                          {sede.topHistorical.map((p, idx) => {
-                            const imgUrl = resolveProductImage(p.rawProduct);
-                            return (
-                              <div key={p.id} className="rank-mini-card" style={{ borderColor: sede.palette.border, background: sede.palette.light }}>
-                                <div className="rank-mini-badge" style={{ background: sede.palette.accent }}>#{idx + 1}</div>
-                                <div className="rank-mini-thumb">
-                                  {imgUrl
-                                    ? <img src={imgUrl} alt={p.nombre} onError={e => { e.currentTarget.style.display = 'none'; }} />
-                                    : <Package size={18} style={{ color: sede.palette.text }} />
-                                  }
-                                </div>
-                                <div className="rank-mini-info">
-                                  <strong>{p.nombre}</strong>
-                                  <span style={{ color: sede.palette.text }}>{p.historicalSales} unds</span>
+                      {/* 5 Productos proyectados en una sola fila limpia */}
+                      <div className="rank-products-row">
+                        {sede.topPredicted.map((p, idx) => {
+                          const imgUrl = resolveProductImage(p.rawProduct);
+                          return (
+                            <div
+                              key={p.id}
+                              className="rank-mini-card"
+                              style={{
+                                borderColor: sede.palette.border,
+                                background: sede.palette.light
+                              }}
+                            >
+                              <div className="rank-mini-badge" style={{ background: sede.palette.accent }}>
+                                #{idx + 1}
+                              </div>
+                              <div className="rank-mini-thumb">
+                                {imgUrl
+                                  ? <img src={imgUrl} alt={p.nombre} onError={e => { e.currentTarget.style.display = 'none'; }} />
+                                  : <Package size={20} style={{ color: sede.palette.text }} />
+                                }
+                              </div>
+                              <div className="rank-mini-info">
+                                <strong>{p.nombre}</strong>
+                                <small className="rank-cat-tag">{p.categoria}</small>
+                                <div className="predict-demand-pill" style={{ color: sede.palette.accent, borderColor: sede.palette.border }}>
+                                  <span>Demanda:</span>
+                                  <strong>~{p.predictedDemand} unds</strong>
                                 </div>
                               </div>
-                            );
-                          })}
-                        </div>
-                      </div>
-
-                      {/* Subsección: Predictivo */}
-                      <div className="rank-subsection rank-subsec-predict">
-                        <div className="rank-subsec-title predict-title" style={{ color: sede.palette.text }}>
-                          Lo que más se va a vender esta semana
-                        </div>
-                        <div className="rank-products-row">
-                          {sede.topPredicted.map((p, idx) => {
-                            const imgUrl = resolveProductImage(p.rawProduct);
-                            return (
-                              <div key={p.id} className="rank-mini-card predict-card" style={{ borderColor: sede.palette.border, background: sede.palette.light }}>
-                                <div className="rank-mini-badge predict-badge" style={{ background: sede.palette.text }}>#{idx + 1}</div>
-                                <div className="rank-mini-thumb">
-                                  {imgUrl
-                                    ? <img src={imgUrl} alt={p.nombre} onError={e => { e.currentTarget.style.display = 'none'; }} />
-                                    : <Package size={18} style={{ color: sede.palette.text }} />
-                                  }
-                                </div>
-                                <div className="rank-mini-info">
-                                  <strong>{p.nombre}</strong>
-                                  <span className="predict-demand-val" style={{ color: sede.palette.accent }}>~{p.predictedDemand} unds</span>
-                                </div>
-                              </div>
-                            );
-                          })}
-                        </div>
+                            </div>
+                          );
+                        })}
                       </div>
                     </div>
                   ))}
