@@ -1,61 +1,149 @@
-# 🚀 PLAN MAESTRO: PROYECTO FINAL (PROY) — IMPORTACIONES SAN JOSÉ S.R.L.
-> **Curso:** Innovación y Transformación Digital (2026-2)  
-> **Docente:** Econ. Richard Camán Sánchez  
-> **Scrum Master:** Frank Erick Campomanes Vergara  
-> **Equipo:** Huayaney Lázaro, Ronal Hurtado, Kevin Rosales, Leonardo García  
-> **Estado:** Fase PROY en ejecución — Frontend Central de Despacho implementado.
+# Plan Maestro — Proyecto Final (PROY)
+**Curso:** Innovación y Transformación Digital  
+**Docente:** Econ. Richard Camán Sánchez  
+**Empresa:** Importaciones San José S.R.L.
 
 ---
 
-## 🎯 1. ARTICULACIÓN SUTIL DEL MVP CON MACHINE LEARNING (SIN CONTRADICCIONES)
+## URLs del Sistema (100% en la nube)
 
-El sistema de Importaciones San José no se divide en "etapas separadas", sino que se concibe como una **solución integral de punta a punta**:
+| Servicio | URL |
+|----------|-----|
+| Frontend | https://importaciones-san-jose.vercel.app/ |
+| Backend | Java/Spring Boot en Render |
+| Base de Datos | MySQL en Aiven Cloud |
+| Repositorio | https://github.com/FrankCampomanes/Importaciones_San_Jose.git |
 
-* **Núcleo Transaccional del MVP:** Resuelve el cuello de botella físico de mostrador (reduciendo de 15-20 min a menos de 1 min la consulta de precios y disponibilidad con descuento automático de stock multisede y comprobantes).
-* **Módulo Operativo de Decisión:** Aprovecha las transacciones capturadas en vivo por el sistema para proyectar la demanda semanal de reposición hacia las sedes secundarias (Los Olivos, Ventanilla, Comas) desde el Almacén Central de Puente Piedra, eliminando la estimación empírica y los quiebres de stock.
-
----
-
-## 💻 2. FRONTEND: "CENTRAL DE DESPACHO" (IMPLEMENTADO)
-
-### Componente: `src/components/DispatchCenterModal.jsx`
-* **Acceso:** Disponible en el Navbar principal (`Header.jsx`) junto a Panel Admin y en la cabecera de `AdminDashboard.jsx` con botón corporativo dorado/granate y el ícono técnico `Compass`.
-* **Diseño visual:** Modal Overlay de pantalla amplia (94vw x 90vh) con efecto vidrio esmerilado (**glassmorphism**), bordes ámbar/dorado de 1.5px y desenfoque de fondo para no perder de vista la tienda.
-* **Control de Degradación Controlada:** Píldora interactiva que alterna entre `Modelo Predictivo Activo` y `Modo Contingencia (Regla de Respaldo)`.
-
-### Las 3 Pestañas de Negocio:
-1. **Prioridades de Reposición:**
-   * Evalúa dinámicamente cada producto del catálogo contra el stock de las sedes secundarias.
-   * Filtros dinámicos por sede y por nivel de urgencia (`Despacho Urgente`, `Sobrestock Detectado`, `Inventario Equilibrado`).
-   * Mensajes redactados en cristiano explicando la situación comercial y el motivo del despacho.
-   * Botón de aprobación rápida de despacho que emite una confirmación de orden de traslado.
-2. **Simulador de Envíos:**
-   * Selector interactivo de Sede Receptora y Producto.
-   * Barra deslizante de ventas históricas de la semana previa.
-   * Desglose claro: `Demanda Proyectada` + `Colchón de Seguridad (20%)` = `TOTAL SUGERIDO`.
-   * Campo de ajuste manual de supervisión y botón de confirmación humana (Ley 31814).
-3. **Radiografía de Demanda:**
-   * Barra segmentada de salud general del inventario (% óptimo, % urgente, % sobrestock).
-   * Gráfico de barras de presión de demanda proyectada por sede para los próximos 7 días.
-   * Tabla de preparación prioritaria para bodega central (Top 5 productos que más rápido rotarán).
+**Rama activa:** `main` → último commit `bedace1`  
+**Vercel:** despliega automáticamente desde `main`  
+**Render:** cold start ~30-45s si lleva más de 15 min inactivo
 
 ---
 
-## 📋 3. EXIGENCIAS CRÍTICAS DE LA CONSIGNA PROY (A CUBRIR)
+## Estado Actual del Proyecto
 
-| Exigencia | Detalle de la Consigna | Estado / Plan de Acción |
-|---|---|---|
-| **Demo Funcional en Vivo (30% · 6 pts)** | URL pública en Vercel, modelo servido en backend/nube, persistencia en BD real, 2 escenarios (uno normal y uno de error/degradación). | ✅ Frontend listo. Pendiente: servicio de inferencia en Render conectado a MySQL. |
-| **Corrección y Mejora ML (25% · 5 pts)** | Paso 2a (Ficha de 7 criterios) + Paso 2b (ciclo de mejora obligatorio con tabla APF3 entregado → APF3 corregido → PROY). | Pendiente: reentrenamiento con ciclo de mejora en el notebook y exportación final. |
-| **Mínimo de Registros Reales** | Mínimo 30 filas reales (origen = 'real') para comprobación contra datos sintéticos. | En proceso: Frank registrará compras reales en el MVP web para pasar la valla. |
-| **Informe Final Integrado (15 págs máx 25)** | Texto nuevo de síntesis (prohibido copiar >30% de informes previos). CHANGELOG y diagrama de arquitectura final. | Estructura definida para el equipo. |
-| **Manual de Usuario (3 págs máx)** | PDF independiente para la supervisora/dueña de la MiPYME explicando cómo operar la Central de Despacho. | Pendiente de redacción. |
-| **Validación con la MiPYME** | Evidencia de uso/revisión en la tienda (captura fechada, acta o video testimonial). | Por coordinar con Frank. |
+### ✅ COMPLETADO
+
+#### MVP Transaccional Core
+- Catálogo de productos con foto, precio, categoría
+- Carrito de compras y flujo de venta
+- Autenticación (login/register)
+- Gestión de sedes y stock por sede
+- Historial de ventas con QR
+- Código QR de comprobante
+
+#### Central de Despacho (modal superpuesto al MVP)
+**Archivo:** `importaciones-san-jose-frontend/src/components/DispatchCenterModal.jsx`
+
+- **Pestaña 1 — Atención de Inventario:**
+  - Semáforo rojo/amarillo/verde (default en rojo)
+  - Filtro por sede (chips) + buscador en tiempo real
+  - Tarjetas con foto real del producto
+  - Texto dinámico según estado: "Vitrina vacía", "Peligro de quiebre", "Sobrestock"
+  - Stock sincronizado con MySQL vía `api.getInventoryBySede()`
+
+- **Pestaña 2 — Detalle de Reposición:**
+  - Calculadora transparente sin sliders manuales
+  - Select de sede + producto (datos reales de BD)
+  - Desglose matemático: Venta Estimada - Stock en Tienda + Colchón(+20%) = TOTAL A ENVIAR
+  - Foto real del producto seleccionado
+  - Ajuste manual del supervisor
+
+- **Pestaña 3 — Gráficos de Demanda:**
+  - **Donut SVG animado moderno** con gradientes, glow y animación de entrada CSS
+  - **Barras VERTICALES SVG** animadas (commit `bedace1`) para "¿Cuántas Unidades Llevar?"
+  - **"Lo Que Más Se Va a Vender Esta Semana"** — ranking predictivo por sede
+  - **Puente Piedra** incluida como primera opción en el ranking de predicción
+  - Chips por sede: Puente Piedra | Los Olivos | Los Olivos-Villasol | Ventanilla | Comas
+
+#### Arquitectura de Sedes
+- **Puente Piedra** = Almacén Central (importa del extranjero, NO aparece en semáforo de inventario porque siempre tiene stock, es el origen)
+- **Los Olivos, Los Olivos-Villasol, Ventanilla-Pachacútec, Comas-Collique** = Sedes receptoras
+
+#### Lógica de Despacho (determinística, pendiente reemplazar con ML)
+```
+safetyColchon = max(2, ceil(predictedDemand × 0.20))
+suggestedDispatch = max(0, predictedDemand - currentStock + safetyColchon)
+```
 
 ---
 
-## 🛠️ 4. PRÓXIMOS PASOS TÉCNICOS
+### 🔄 EN PROGRESO
 
-1. Probar visualmente en local la **Central de Despacho** para validar la experiencia de usuario.
-2. Realizar las compras manuales en el MVP para registrar transacciones reales recientes en MySQL.
-3. Desplegar el microservicio de inferencia en Python (FastAPI) en Render conectado a la base de datos de Aiven.
+- Recolección de más datos reales de ventas (mínimo 30 registros `origen = 'real'` para el dataset del ML)
+
+---
+
+### ⏳ PENDIENTE — Integración ML (próximo gran paso)
+
+El modelo Gradient Boosting está en `modelo_demanda_san_jose.joblib` (en Google Colab).  
+La lógica predictiva actual en el frontend es determinística (ponderaciones por categoría).  
+El objetivo es reemplazarla con predicciones reales del modelo ML.
+
+**Paso 1:** Exportar `modelo_demanda_san_jose.joblib` actualizado con ≥30 registros reales  
+**Paso 2:** Crear microservicio FastAPI (Python) con endpoint `/predict?producto_id=X&sede_id=Y`  
+**Paso 3:** Desplegar microservicio en Render (segundo servicio Python, tier gratuito)  
+**Paso 4:** Backend Java llama al microservicio Python y almacena predicción en MySQL  
+**Paso 5:** Frontend `DispatchCenterModal` consume el endpoint real del backend  
+**Paso 6:** Degradación controlada — si ML service cae, usa última predicción guardada en BD  
+
+> **Nota:** El modelo ML predice solo números. La capa de negocio (backend/frontend) genera los textos de alerta ("Vitrina vacía", "Peligro de quiebre") basándose en el número predicho. El supervisor NUNCA ve términos técnicos como "ML", "modelo", "contingencia".
+
+---
+
+### ⏳ PENDIENTE — Entregables Académicos
+
+| Entregable | Detalle | Estado |
+|-----------|---------|--------|
+| 30+ registros reales | Hacer compras de prueba en la web para alimentar el dataset | ⏳ |
+| Tabla comparativa ciclo de mejora | APF3 → PROY (métricas del modelo antes/después) | ⏳ |
+| Manual de usuario | Máx 3 páginas PDF | ⏳ |
+| Informe final | Máx 25 páginas | ⏳ |
+| Presentación | Máx 15 slides, 15 minutos | ⏳ |
+
+---
+
+## Paleta de Colores Obligatoria (nunca cambiar)
+
+| Color | Hex |
+|-------|-----|
+| Rojo vivo San José | `#dc2626` |
+| Dorado ámbar | `#f59e0b` |
+| Verde esmeralda | `#10b981` |
+| Blanco radiante | `#ffffff` |
+
+**PROHIBIDO:** grises oscuros, fondos amarillos pálidos (`#fffbeb`), íconos básicos tipo WhatsApp, emojis simples.
+
+---
+
+## Reglas Absolutas de Diseño
+
+- Cero emojis de WhatsApp — solo Lucide SVGs profesionales
+- Cero fondos oscuros/muertos
+- Nada técnico visible al supervisor: sin "Modo Contingencia", "ML", "modelo", "predict"
+- El supervisor/administrador entiende todo sin conocimientos de sistemas
+
+## Reglas de Arquitectura
+
+- Todo 100% en la nube (Vercel + Render + Aiven MySQL). NUNCA localhost como entrega final
+- MVP original NO se modifica estructuralmente — la Central de Despacho es un modal superpuesto
+
+---
+
+## Historial de Commits Clave
+
+| Commit | Descripción |
+|--------|-------------|
+| `bedace1` | Barras verticales SVG, Puente Piedra en ranking, donut moderno animado |
+| `79f6bfc` | Semáforo con filtros, calculadora sin sliders, fotos reales, franja período |
+
+---
+
+## Para el Nuevo Agente que Retome
+
+1. Lee este archivo primero
+2. El MVP transaccional NO se toca — solo el modal `DispatchCenterModal.jsx`
+3. El siguiente gran hito es la conexión con el modelo ML (ver sección PENDIENTE)
+4. Nunca uses `&&` en PowerShell — usa `;` para encadenar comandos
+5. Nunca uses `head` en PowerShell — usa `Select-Object -First N`
+6. Siempre corre `npm run build` antes de hacer commit para verificar que no hay errores
