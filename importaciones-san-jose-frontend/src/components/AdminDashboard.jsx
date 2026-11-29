@@ -104,6 +104,7 @@ export default function AdminDashboard({ products, onRefreshProducts, sedes, onC
   const [feedback, setFeedback] = useState(null);
   const [loading, setLoading] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
+  const [uploadingImage, setUploadingImage] = useState(false);
 
   // Reportes y Ventas
   const [summaryData, setSummaryData] = useState(null);
@@ -236,14 +237,17 @@ export default function AdminDashboard({ products, onRefreshProducts, sedes, onC
     setFeedback(null);
   };
 
-  // Procesador inteligente de imágenes con compresión en cliente
-  const processImageFile = (file) => {
+  // Procesador inteligente de imágenes con compresión en cliente y subida directa a la nube
+  const processImageFile = async (file) => {
     if (!file) return;
+    setUploadingImage(true);
+    setFeedback({ type: 'info', text: 'Subiendo fotografía del producto a la nube...' });
+
     const reader = new FileReader();
     reader.onload = (event) => {
       const img = new Image();
-      img.onload = () => {
-        // Redimensionar a máx 600x600 y comprimir JPEG 80% para carga instantánea
+      img.onload = async () => {
+        // Redimensionar a máx 600x600 y comprimir JPEG 82% para carga instantánea
         const canvas = document.createElement('canvas');
         let width = img.width;
         let height = img.height;
@@ -265,11 +269,22 @@ export default function AdminDashboard({ products, onRefreshProducts, sedes, onC
         ctx.drawImage(img, 0, 0, width, height);
         const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.82);
         setImagenPreview(compressedDataUrl);
-        setImagenUrl(compressedDataUrl);
+
+        try {
+          const cloudUrl = await api.uploadImage(compressedDataUrl);
+          setImagenUrl(cloudUrl);
+          setImagenPreview(cloudUrl);
+          setFeedback({ type: 'success', text: '¡Fotografía alojada en la nube con éxito!' });
+        } catch (uploadErr) {
+          console.error('Error subiendo imagen a la nube:', uploadErr);
+          setFeedback({ type: 'error', text: 'No se pudo subir la imagen a la nube. Intente con otra o verifique la conexión.' });
+        } finally {
+          setUploadingImage(false);
+        }
       };
       img.onerror = () => {
-        setImagenPreview(event.target.result);
-        setImagenUrl(event.target.result);
+        setUploadingImage(false);
+        setFeedback({ type: 'error', text: 'El archivo seleccionado no es una imagen válida.' });
       };
       img.src = event.target.result;
     };
@@ -319,14 +334,21 @@ export default function AdminDashboard({ products, onRefreshProducts, sedes, onC
     const numPrecio = parseFloat(precio);
     const cleanQr = codigoQr.trim() || `SJ-PROD-${Date.now().toString().slice(-4)}`;
 
-    // Si la imagen cargada es una foto local (data:image/...), la enviamos directamente a la BD en Aiven
-    // sin recortarla ni guardarla en localStorage, garantizando persistencia en la nube
-    let finalImagenUrl = imagenUrl.trim();
+    // Manejo de imagen 100% en la nube:
+    let finalImagenUrl = imagenUrl ? imagenUrl.trim() : null;
+
+    // Si aún está en base64 (por ejemplo, subida en proceso o pendiente), subir a la nube antes de guardar
     if (imagenPreview && imagenPreview.startsWith('data:')) {
-      finalImagenUrl = imagenPreview;
       try {
-        localStorage.setItem('sj_custom_img_' + cleanQr, imagenPreview);
-      } catch (e) {}
+        setFeedback({ type: 'info', text: 'Asegurando almacenamiento en la nube para la imagen...' });
+        finalImagenUrl = await api.uploadImage(imagenPreview);
+        setImagenUrl(finalImagenUrl);
+      } catch (errUpload) {
+        console.error('Error subiendo imagen al CDN:', errUpload);
+        setLoading(false);
+        setFeedback({ type: 'error', text: 'Error subiendo la fotografía a la nube. Por favor reintente.' });
+        return;
+      }
     } else if (!finalImagenUrl) {
       finalImagenUrl = null;
     }
@@ -1291,7 +1313,12 @@ export default function AdminDashboard({ products, onRefreshProducts, sedes, onC
                   <label className="form-label">Fotografía del Producto</label>
                   
                   <div className="image-dropzone">
-                    {imagenPreview ? (
+                    {uploadingImage ? (
+                      <div className="preview-container" style={{ padding: '2rem 1rem', textAlign: 'center' }}>
+                        <div className="spinner" style={{ margin: '0 auto 10px', width: '32px', height: '32px', border: '3px solid #f3f3f3', borderTop: '3px solid #dc2626', borderRadius: '50%', animation: 'spin 1s linear infinite' }}></div>
+                        <p style={{ margin: 0, fontSize: '0.85rem', color: '#475569', fontWeight: 600 }}>Alojando foto en la nube...</p>
+                      </div>
+                    ) : imagenPreview ? (
                       <div className="preview-container">
                         <img src={imagenPreview} alt="Vista previa" className="image-preview" />
                         <button 

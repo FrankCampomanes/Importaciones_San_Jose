@@ -417,6 +417,39 @@ export const api = {
     }
   },
 
+  async uploadImage(fileOrBase64) {
+    try {
+      const formData = new FormData();
+      if (typeof fileOrBase64 === 'string' && fileOrBase64.startsWith('data:')) {
+        const base64Data = fileOrBase64.split(',')[1];
+        formData.append('image', base64Data);
+      } else {
+        formData.append('image', fileOrBase64);
+      }
+      
+      const res = await fetch('https://api.imgur.com/3/image', {
+        method: 'POST',
+        headers: {
+          Authorization: 'Client-ID 546c25a59c58ad7'
+        },
+        body: formData
+      });
+
+      if (!res.ok) {
+        throw new Error('Servidor de imágenes respondió con error: ' + res.status);
+      }
+
+      const json = await res.json();
+      if (json && json.data && json.data.link) {
+        return json.data.link;
+      }
+      throw new Error('Respuesta de imagen inválida');
+    } catch (e) {
+      console.warn('[ImageUpload] Error subiendo imagen a CDN:', e);
+      throw e;
+    }
+  },
+
   async saveDispatchOrder(orderData, token) {
     try {
       const activeToken = token || (typeof localStorage !== 'undefined' ? localStorage.getItem('token') : null) || (await getCatalogAuthToken());
