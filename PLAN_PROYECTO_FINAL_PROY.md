@@ -1,149 +1,133 @@
-# Plan Maestro — Proyecto Final (PROY)
-**Curso:** Innovación y Transformación Digital  
+# Plan Maestro Oficial — PROYECTO FINAL (PROY)
+**Curso:** Innovación y Transformación Digital — Ingeniería de Sistemas e Informática / Software (UTP)  
 **Docente:** Econ. Richard Camán Sánchez  
-**Empresa:** Importaciones San José S.R.L.
+**Semana de Entrega y Sustentación:** Semana 17  
+**Empresa:** Grupo Importaciones San José S.R.L. (RUC 20607725731)  
+**Meta de Evaluación:** Nivel A — Integración Completa (Techo: Excelente · 20/20)
 
 ---
 
-## URLs del Sistema (100% en la nube)
+## 1. URLs y Estado de la Infraestructura en la Nube
 
-| Servicio | URL |
-|----------|-----|
-| Frontend | https://importaciones-san-jose.vercel.app/ |
-| Backend | Java/Spring Boot en Render |
-| Base de Datos | MySQL en Aiven Cloud |
-| Repositorio | https://github.com/FrankCampomanes/Importaciones_San_Jose.git |
-
-**Rama activa:** `main` → último commit `f64720c`  
-**Vercel:** despliega automáticamente desde `main`  
-**Render:** cold start ~30-45s si lleva más de 15 min inactivo
+| Componente | Tecnología | URL / Host | Estado Actual |
+|---|---|---|:---:|
+| **Frontend** | React 19 + Vite + Lucide SVGs | `https://importaciones-san-jose.vercel.app/` | ✅ Desplegado (Vercel) |
+| **Backend** | Java Spring Boot + JWT | `https://importaciones-san-jose-backend.onrender.com` | ✅ Desplegado (Render) |
+| **Base de Datos** | MySQL 8.4 en la nube | `mysql-34eda8b3-utp-02ac.e.aivencloud.com:10890` (Aiven) | ✅ Operativa |
+| **Repositorio Git** | GitHub | `https://github.com/FrankCampomanes/Importaciones_San_Jose.git` | ✅ Rama `main` activa |
+| **Microservicio ML** | Python (FastAPI + Uvicorn) | Despliegue en Render (segundo servicio gratuito) | ⏳ Próximo a desplegar |
 
 ---
 
-## Estado Actual del Proyecto
+## 2. Diferencias Clave: ¿Qué era APF3 vs. Qué es PROY?
 
-### ✅ COMPLETADO
+| Aspecto | Avance 3 (APF3) — YA CERRADO | PROYECTO FINAL (PROY) — EVALUACIÓN FINAL |
+|---|---|---|
+| **Torneo de modelos** | Se comparaban 5 algoritmos distintos (KNN, Ridge, Árbol, Boosting, etc.). | **NO EXISTE TORNEO NUEVO.** Se toma el modelo ganador de APF3 (Gradient Boosting) y se trabaja solo sobre él. |
+| **Paso 2a (Corrección)** | No existía. | **Obligatorio:** Corregir observaciones de APF3 (pipeline sin fuga de datos, coherencia de datos, línea base explícita). |
+| **Paso 2b (Mejora)** | No existía. | **Obligatorio:** Un ciclo de mejora justificado (ajuste de hiperparámetros con CV en train, nuevas variables de negocio). |
+| **Tabla comparativa** | Comparaba algoritmos entre sí en APF3. | **Tabla evolutiva obligatoria:** `Línea Base` → `APF3 entregado` → `APF3 corregido` → `PROY mejorado`. |
+| **30 registros reales** | Podían ser solo 17 en el piloto. | **Mínimo 30 registros reales anonimizados (`origen = 'real'`)** para verificar si la predicción acierta en casos reales. |
+| **Integración técnica** | Podía mostrarse solo el notebook exportado. | **Nivel A Obligatorio:** Inferencia en vivo desde el servidor en la nube, consumido por el frontend en tiempo real y persistido en MySQL. |
+| **Degradación controlada** | Solo teórica en el informe. | **Demostrada en vivo en la demo:** Qué pasa cuando el ML se cae o tarda (modo contingencia automático). |
 
-#### MVP Transaccional Core
-- Catálogo de productos con foto, precio, categoría
-- Carrito de compras y flujo de venta
-- Autenticación (login/register)
-- Gestión de sedes y stock por sede
-- Historial de ventas con QR
-- Código QR de comprobante
+---
 
-#### Central de Despacho (modal superpuesto al MVP)
-**Archivo:** `importaciones-san-jose-frontend/src/components/DispatchCenterModal.jsx`
+## 3. Arquitectura de Inferencia y Flujo de Datos (Nivel A)
 
-- **Pestaña 1 — Atención de Inventario:**
-  - Semáforo rojo/amarillo/verde (default en rojo)
-  - Filtro por sede (chips) + buscador en tiempo real
-  - Tarjetas con foto real del producto
-  - Texto dinámico según estado: "Vitrina vacía", "Peligro de quiebre", "Sobrestock"
-  - Stock sincronizado con MySQL vía `api.getInventoryBySede()`
-
-- **Pestaña 2 — Detalle de Reposición:**
-  - Calculadora transparente sin sliders manuales
-  - Select de sede + producto (datos reales de BD)
-  - Desglose matemático: Venta Estimada - Stock en Tienda + Colchón(+20%) = TOTAL A ENVIAR
-  - Foto real del producto seleccionado
-  - Ajuste manual del supervisor
-
-- **Pestaña 3 — Gráficos de Demanda:**
-  - **Donut SVG animado moderno** con gradientes, glow y animación de entrada CSS
-  - **Barras VERTICALES SVG** animadas (commit `bedace1`) para "¿Cuántas Unidades Llevar?"
-  - **"Lo Que Más Se Va a Vender Esta Semana"** — ranking predictivo por sede
-  - **Puente Piedra** incluida como primera opción en el ranking de predicción
-  - Chips por sede: Puente Piedra | Los Olivos | Los Olivos-Villasol | Ventanilla | Comas
-
-#### Arquitectura de Sedes
-- **Puente Piedra** = Almacén Central (importa del extranjero, NO aparece en semáforo de inventario porque siempre tiene stock, es el origen)
-- **Los Olivos, Los Olivos-Villasol, Ventanilla-Pachacútec, Comas-Collique** = Sedes receptoras
-
-#### Lógica de Despacho (determinística, pendiente reemplazar con ML)
 ```
-safetyColchon = max(2, ceil(predictedDemand × 0.20))
-suggestedDispatch = max(0, predictedDemand - currentStock + safetyColchon)
+[ Frontend Vercel ]
+  │
+  ├─► Central de Despacho (Modal)
+  │     │
+  │     ├─► Consulta Inventarios en MySQL Aiven (/api/inventory/sede/:id)
+  │     │
+  │     ├─► Consulta Predicción de Demanda (/api/predict/demand)
+  │     │     │
+  │     │     ├─► Microservicio ML en Render (FastAPI + joblib)
+  │     │     │     Retorna: demanda_semanal_estimada, stock_seguridad, orden_despacho
+  │     │     │
+  │     │     └─► [Si ML cae / arranca en frío]:
+  │     │           Degradación Controlada automática (motor de contingencia local)
+  │     │
+  │     ├─► Aplica Lógica de Negocio y Semáforo:
+  │     │     Meta = Demanda + Colchón(+20%)
+  │     │     Despacho Sugerido = max(0, Meta - Stock_en_Tienda)
+  │     │     Alertas: Rojo (Quiebre), Amarillo (Sobrestock), Verde (Normal)
+  │     │
+  │     └─► Supervisora revisa y aprueba (Human-in-the-loop, Ley 31814)
+  │           │
+  │           └─► Persistencia en MySQL Aiven (tabla `despachos`)
 ```
 
 ---
 
-### 🔄 EN PROGRESO
+## 4. Contrato de Datos Oficial (Esquema JSON)
 
-- Recolección de más datos reales de ventas (mínimo 30 registros `origen = 'real'` para el dataset del ML)
+### Request (Entrada hacia el Modelo):
+```json
+{
+  "id_producto": 12,
+  "id_sede": 2,
+  "categoria": "Belleza y Cuidado Personal",
+  "precio_unitario": 3.50,
+  "costo_unitario": 1.80,
+  "margen_unitario_porcentual": 0.485,
+  "semana_iso": 48,
+  "es_fin_de_semana": 1
+}
+```
 
----
-
-### ⏳ PENDIENTE — Integración ML (próximo gran paso)
-
-El modelo Gradient Boosting está en `modelo_demanda_san_jose.joblib` (en Google Colab).  
-La lógica predictiva actual en el frontend es determinística (ponderaciones por categoría).  
-El objetivo es reemplazarla con predicciones reales del modelo ML.
-
-**Paso 1:** Exportar `modelo_demanda_san_jose.joblib` actualizado con ≥30 registros reales  
-**Paso 2:** Crear microservicio FastAPI (Python) con endpoint `/predict?producto_id=X&sede_id=Y`  
-**Paso 3:** Desplegar microservicio en Render (segundo servicio Python, tier gratuito)  
-**Paso 4:** Backend Java llama al microservicio Python y almacena predicción en MySQL  
-**Paso 5:** Frontend `DispatchCenterModal` consume el endpoint real del backend  
-**Paso 6:** Degradación controlada — si ML service cae, usa última predicción guardada en BD  
-
-> **Nota:** El modelo ML predice solo números. La capa de negocio (backend/frontend) genera los textos de alerta ("Vitrina vacía", "Peligro de quiebre") basándose en el número predicho. El supervisor NUNCA ve términos técnicos como "ML", "modelo", "contingencia".
-
----
-
-### ⏳ PENDIENTE — Entregables Académicos
-
-| Entregable | Detalle | Estado |
-|-----------|---------|--------|
-| 30+ registros reales | Hacer compras de prueba en la web para alimentar el dataset | ⏳ |
-| Tabla comparativa ciclo de mejora | APF3 → PROY (métricas del modelo antes/después) | ⏳ |
-| Manual de usuario | Máx 3 páginas PDF | ⏳ |
-| Informe final | Máx 25 páginas | ⏳ |
-| Presentación | Máx 15 slides, 15 minutos | ⏳ |
+### Response (Salida del Modelo):
+```json
+{
+  "id_producto": 12,
+  "id_sede": 2,
+  "demanda_semanal_estimada": 18,
+  "stock_seguridad_sugerido": 4,
+  "orden_despacho_recomendada": 22,
+  "confianza_modelo": 0.82,
+  "alerta_reabastecimiento": "ALTO_RIESGO_QUIEBRE",
+  "version_modelo": "PROY-v1.2",
+  "fecha_generacion": "2026-11-29T11:00:00"
+}
+```
 
 ---
 
-## Paleta de Colores Obligatoria (nunca cambiar)
+## 5. Hoja de Ruta Ejecutable hacia la Sustentación (Semana 17)
 
-| Color | Hex |
-|-------|-----|
-| Rojo vivo San José | `#dc2626` |
-| Dorado ámbar | `#f59e0b` |
-| Verde esmeralda | `#10b981` |
-| Blanco radiante | `#ffffff` |
+### Fase 1: Recolección de los 30+ Registros Reales (En curso)
+- Realizar compras reales/de prueba desde la web (`https://importaciones-san-jose.vercel.app/`) para que la tabla `ventas` y `detalle_ventas` en MySQL supere los 30 registros con etiqueta `origen = 'real'`.
 
-**PROHIBIDO:** grises oscuros, fondos amarillos pálidos (`#fffbeb`), íconos básicos tipo WhatsApp, emojis simples.
+### Fase 2: Notebook de Corrección y Mejora en Google Colab
+- Archivo: `PROY_TD_Grupo[N]_codigo.ipynb`
+- Celda 1-3: Carga del dataset actualizado con los $\ge$30 registros reales.
+- Celda 4-6: Verificación de los 7 criterios de coherencia de datos (Condición 6).
+- Celda 7-9: Pipeline scikit-learn con `random_state` fijo (sin fuga de datos).
+- Celda 10-12: Comparación evolutiva:
+  - `Línea Base (Promedio Móvil / Heurística de Supervisora)`
+  - `APF3 entregado (Gradient Boosting base)`
+  - `APF3 corregido (Pipeline estricto sin fuga)`
+  - `PROY mejorado (Tuning de hiperparámetros con GridSearchCV)`
+- Celda 13-14: Evaluación sobre los 30 registros reales (comprobación de calibración).
+- Celda 15: Exportación del modelo servible `modelo_demanda_san_jose.joblib`.
 
----
+### Fase 3: Despliegue del Microservicio de Inferencia en Render (Nivel A)
+- Repositorio / carpeta: servicio ligero en Python con `FastAPI`.
+- Endpoint: `GET /predict/demand` que recibe parámetros y corre `model.predict()`.
+- Endpoint de salud: `GET /health` para monitoreo de cold start.
+- Despliegue gratuito en Render conectado a GitHub.
 
-## Reglas Absolutas de Diseño
+### Fase 4: Conexión Frontend ↔ Backend ↔ ML
+- El frontend ya tiene `api.getMlDemandPrediction()` y `api.saveDispatchOrder()`.
+- Se conecta el endpoint real del microservicio.
+- Se prueba la demo en vivo:
+  - **Escenario A (Normal):** Abre modal, llama al ML, calcula despacho y aprueba orden.
+  - **Escenario B (Manejo de error):** Si se desconecta el servicio ML o recibe datos erróneos, el sistema activa automáticamente la degradación controlada y avisa al supervisor sin bloquearse.
 
-- Cero emojis de WhatsApp — solo Lucide SVGs profesionales
-- Cero fondos oscuros/muertos
-- Nada técnico visible al supervisor: sin "Modo Contingencia", "ML", "modelo", "predict"
-- El supervisor/administrador entiende todo sin conocimientos de sistemas
-
-## Reglas de Arquitectura
-
-- Todo 100% en la nube (Vercel + Render + Aiven MySQL). NUNCA localhost como entrega final
-- MVP original NO se modifica estructuralmente — la Central de Despacho es un modal superpuesto
-
----
-
-## Historial de Commits Clave
-
-| Commit | Descripción |
-|--------|-------------|
-| `bedace1` | Barras verticales SVG, Puente Piedra en ranking, donut moderno animado |
-| `79f6bfc` | Semáforo con filtros, calculadora sin sliders, fotos reales, franja período |
-
----
-
-## Para el Nuevo Agente que Retome
-
-1. Lee este archivo primero
-2. El MVP transaccional NO se toca — solo el modal `DispatchCenterModal.jsx`
-3. El siguiente gran hito es la conexión con el modelo ML (ver sección PENDIENTE)
-4. Nunca uses `&&` en PowerShell — usa `;` para encadenar comandos
-5. Nunca uses `head` en PowerShell — usa `Select-Object -First N`
-6. Siempre corre `npm run build` antes de hacer commit para verificar que no hay errores
+### Fase 5: Documentación y Entregables Finales
+- **Informe Final Integrado:** Máx. 25 páginas en PDF (`PROY_TD_Grupo[N]_ProyectoFinal.pdf`).
+- **Manual de Usuario:** Máx. 3 páginas en PDF (`PROY_TD_Grupo[N]_ManualUsuario.pdf`).
+- **Presentación:** Máx. 15 diapositivas (`PROY_TD_Grupo[N]_ProyectoFinal.pptx`).
+- **Video de Demostración de Respaldo:** Máx. 3 minutos (+1 punto de bonificación).
