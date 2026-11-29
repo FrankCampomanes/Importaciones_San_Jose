@@ -25,7 +25,8 @@ import {
   Percent,
   Sparkles,
   Truck,
-  Clock
+  Clock,
+  Compass
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { api } from '../services/api';
@@ -52,7 +53,7 @@ const CATEGORIAS_FORM = [
   'Novedades y Temporada'
 ];
 
-export default function AdminDashboard({ products, onRefreshProducts, sedes, onClose }) {
+export default function AdminDashboard({ products, onRefreshProducts, sedes, onClose, onOpenDispatch }) {
   const { token } = useAuth();
   const [activeTab, setActiveTab] = useState('products'); // 'products', 'inventory', 'economic'
   const [searchTerm, setSearchTerm] = useState('');
@@ -551,6 +552,10 @@ export default function AdminDashboard({ products, onRefreshProducts, sedes, onC
         </div>
 
         <div className="admin-header-actions">
+          <button className="dispatch-action-btn" onClick={onOpenDispatch} title="Abrir Central de Despacho y Logística Multisede">
+            <Compass size={18} />
+            <span>Central de Despacho</span>
+          </button>
           <button className="primary-action-btn" onClick={openCreateModal}>
             <Plus size={18} />
             <span>Agregar Producto</span>

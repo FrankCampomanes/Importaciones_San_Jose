@@ -11,7 +11,8 @@ import {
   BookOpen, 
   Home, 
   Building2,
-  Package 
+  Package,
+  Compass 
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
@@ -28,7 +29,8 @@ export default function Header({
   currentView, 
   setCurrentView,
   onOpenMyPurchases,
-  onOpenProfile
+  onOpenProfile,
+  onOpenDispatch
 }) {
   const { user, logout } = useAuth();
   const { totalItems, setIsCartOpen } = useCart();
@@ -171,27 +173,37 @@ export default function Header({
             {user ? (
               <div className="user-menu" style={{ display: 'flex', alignItems: 'center' }}>
                 {user.rol === 'Admin' ? (
-                  <button 
-                    className="user-badge" 
-                    onClick={() => setCurrentView('admin')}
-                    title="Abrir Panel de Control Administrador"
-                    style={{ 
-                      background: '#FEF2F2', 
-                      border: '1.5px solid #FCA5A5', 
-                      cursor: 'pointer', 
-                      display: 'flex', 
-                      alignItems: 'center', 
-                      gap: '6px',
-                      padding: '6px 14px',
-                      borderRadius: '20px',
-                      transition: 'all 0.2s ease'
-                    }}
-                  >
-                    <User size={15} color="#800020" />
-                    <span className="user-name" style={{ fontWeight: 700, color: '#800020' }}>
-                      Panel Admin
-                    </span>
-                  </button>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                    <button 
+                      className="dispatch-action-btn"
+                      onClick={onOpenDispatch}
+                      title="Abrir Central de Despacho y Logística Multisede"
+                    >
+                      <Compass size={15} />
+                      <span>Central de Despacho</span>
+                    </button>
+                    <button 
+                      className="user-badge" 
+                      onClick={() => setCurrentView('admin')}
+                      title="Abrir Panel de Control Administrador"
+                      style={{ 
+                        background: '#FEF2F2', 
+                        border: '1.5px solid #FCA5A5', 
+                        cursor: 'pointer', 
+                        display: 'flex', 
+                        alignItems: 'center', 
+                        gap: '6px',
+                        padding: '6px 14px',
+                        borderRadius: '20px',
+                        transition: 'all 0.2s ease'
+                      }}
+                    >
+                      <User size={15} color="#800020" />
+                      <span className="user-name" style={{ fontWeight: 700, color: '#800020' }}>
+                        Panel Admin
+                      </span>
+                    </button>
+                  </div>
                 ) : (
                   <button 
                     className="user-badge" 

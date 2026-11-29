@@ -8,6 +8,7 @@ import QrScannerModal from './components/QrScannerModal';
 import MyPurchasesModal from './components/MyPurchasesModal';
 import UserProfileModal from './components/UserProfileModal';
 import AdminDashboard from './components/AdminDashboard';
+import DispatchCenterModal from './components/DispatchCenterModal';
 import Footer from './components/Footer';
 import TermsModal from './components/TermsModal';
 import { api } from './services/api';
@@ -71,6 +72,7 @@ export default function App() {
   const [isProfileOpen, setIsProfileOpen] = useState(false);
   const [profileInitialTab, setProfileInitialTab] = useState('datos');
   const [isTermsOpen, setIsTermsOpen] = useState(false);
+  const [isDispatchOpen, setIsDispatchOpen] = useState(false);
   const [loading, setLoading] = useState(true);
   const [, setPromosTick] = useState(0);
 
@@ -201,6 +203,7 @@ export default function App() {
         onOpenScanner={() => setIsScannerOpen(true)}
         onOpenMyPurchases={() => { setProfileInitialTab('compras'); setIsProfileOpen(true); }}
         onOpenProfile={() => { setProfileInitialTab('datos'); setIsProfileOpen(true); }}
+        onOpenDispatch={() => setIsDispatchOpen(true)}
         currentView={currentView}
         setCurrentView={setCurrentView}
       />
@@ -497,6 +500,7 @@ export default function App() {
               sedes={sedes}
               onRefreshProducts={loadInitialData}
               onClose={() => setCurrentView('home')}
+              onOpenDispatch={() => setIsDispatchOpen(true)}
             />
           </div>
         </main>
@@ -550,6 +554,13 @@ export default function App() {
       <TermsModal
         isOpen={isTermsOpen}
         onClose={() => setIsTermsOpen(false)}
+      />
+
+      <DispatchCenterModal
+        isOpen={isDispatchOpen}
+        onClose={() => setIsDispatchOpen(false)}
+        products={products}
+        sedes={sedes}
       />
     </div>
   );
