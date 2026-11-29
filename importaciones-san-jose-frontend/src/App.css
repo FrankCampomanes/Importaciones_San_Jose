@@ -5532,3 +5532,233 @@
 }
 
 
+
+/* ══════════════════════════════════════════════════════
+   BARRAS VERTICALES CORREGIDAS — Eje X fijo compartido
+   ══════════════════════════════════════════════════════ */
+
+.vbar-chart-area {
+  position: relative;
+  padding: 8px 0 0;
+}
+
+.vbar-bars-zone {
+  display: flex;
+  align-items: flex-end;   /* todas crecen desde la misma línea base */
+  justify-content: space-around;
+  gap: 10px;
+  padding: 0 8px;
+  min-height: 200px;       /* 160px barras + 40px etiquetas */
+}
+
+.vbar-col-fixed {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex: 1;
+  max-width: 90px;
+}
+
+.vbar-value-label {
+  font-size: 13px;
+  font-weight: 800;
+  color: #0f172a;
+  margin-bottom: 4px;
+  line-height: 1;
+}
+
+.vbar-value-label span {
+  font-size: 10px;
+  font-weight: 600;
+  color: #64748b;
+  margin-left: 2px;
+}
+
+.vbar-spacer {
+  /* empuja la barra hacia abajo para alinear desde el eje X */
+  flex-shrink: 0;
+}
+
+.vbar-fill-block {
+  width: 100%;
+  min-width: 36px;
+  border-radius: 8px 8px 0 0;
+  flex-shrink: 0;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+}
+
+.vbar-name-label {
+  font-size: 11px;
+  font-weight: 700;
+  color: #475569;
+  text-align: center;
+  max-width: 80px;
+  line-height: 1.3;
+  word-break: break-word;
+  margin-top: 6px;
+}
+
+.vbar-x-axis {
+  height: 2px;
+  background: #cbd5e1;
+  border-radius: 2px;
+  margin: 0 8px;
+}
+
+/* ══════════════════════════════════════════════════════
+   RANKINGS POR SEDE — Histórico + Predictivo
+   ══════════════════════════════════════════════════════ */
+
+.sede-rankings-container {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding-top: 4px;
+}
+
+.sede-ranking-block {
+  border: 1.5px solid #e2e8f0;
+  border-radius: 16px;
+  overflow: hidden;
+  background: #fff;
+}
+
+.sede-rank-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: 0.3px;
+}
+
+.rank-subsection {
+  padding: 12px 14px;
+  border-top: 1px solid #f1f5f9;
+}
+
+.rank-subsec-predict {
+  background: #fafafa;
+}
+
+.rank-subsec-title {
+  font-size: 11.5px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 10px;
+}
+
+.predict-title {
+  font-style: italic;
+}
+
+.rank-products-row {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+}
+
+.rank-products-row::-webkit-scrollbar {
+  height: 3px;
+}
+
+.rank-products-row::-webkit-scrollbar-track {
+  background: #f1f5f9;
+}
+
+.rank-products-row::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 2px;
+}
+
+.rank-mini-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 10px 8px;
+  border: 1.5px solid;
+  border-radius: 12px;
+  min-width: 110px;
+  max-width: 130px;
+  flex-shrink: 0;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.rank-mini-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(0,0,0,0.08);
+}
+
+.predict-card {
+  opacity: 0.95;
+}
+
+.rank-mini-badge {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  font-size: 10px;
+  font-weight: 900;
+  color: #fff;
+  padding: 2px 6px;
+  border-radius: 8px;
+  line-height: 1.2;
+}
+
+.predict-badge {
+  opacity: 0.9;
+}
+
+.rank-mini-thumb {
+  width: 44px;
+  height: 44px;
+  border-radius: 8px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255,255,255,0.7);
+  margin-top: 6px;
+}
+
+.rank-mini-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.rank-mini-info {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 3px;
+}
+
+.rank-mini-info strong {
+  font-size: 11px;
+  font-weight: 800;
+  color: #0f172a;
+  line-height: 1.2;
+  max-width: 100px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+.rank-mini-info span {
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.predict-demand-val {
+  font-weight: 800 !important;
+}

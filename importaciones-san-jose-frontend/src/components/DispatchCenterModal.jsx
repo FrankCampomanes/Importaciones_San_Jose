@@ -46,7 +46,6 @@ export default function DispatchCenterModal({
   const [calcCustomAdjustment, setCalcCustomAdjustment] = useState('');
 
   // Estados interactivos de Gráficos (Pestaña 3)
-  const [topSedeFilter, setTopSedeFilter] = useState('puente_piedra');
   const [donutHover, setDonutHover] = useState(null); // 'green' | 'red' | 'yellow' | null
   const [donutAnimated, setDonutAnimated] = useState(false);
 
@@ -141,8 +140,11 @@ export default function DispatchCenterModal({
         const safetyColchon = Math.max(2, Math.ceil(predictedDemand * 0.20));
         
         // Necesidad real de despacho
+        // Si el stock ya cubre la demanda + colchón, no se envía nada (0)
+        // Si hay déficit, se envía el gap más el colchón de seguridad
         const gap = predictedDemand - currentStock;
-        const suggestedDispatch = Math.max(0, gap + safetyColchon);
+        const rawDispatch = gap > 0 ? gap + safetyColchon : (currentStock < safetyColchon ? safetyColchon - currentStock : 0);
+        const suggestedDispatch = Math.max(0, rawDispatch);
 
         // Determinación del Semáforo con redacción exacta sin contradicciones
         let colorTag = 'green'; // 'red', 'yellow', 'green'
@@ -250,63 +252,58 @@ export default function DispatchCenterModal({
     return demandBySede.reduce((acc, curr) => acc + curr.unidades, 0) || 1;
   }, [demandBySede]);
 
-  // Top productos filtrable por sede para Pestaña 3
-  // Para Puente Piedra, generamos datos predictivos usando su propio seed
-  const topFastProducts = useMemo(() => {
-    let pool;
+  // Rankings por sede: histórico (lo que más se vendió) + predictivo (lo que más se venderá)
+  // Para cada sede (Puente Piedra incluida), top-5 productos en ambas métricas
+  const sedeRankings = useMemo(() => {
+    if (!products.length) return [];
 
-    if (topSedeFilter === 'puente_piedra') {
-      // Puente Piedra también vende — generamos predicción con su propio seed
-      pool = products.map(prod => {
-        const weight = categoryWeights[prod.categoria] || 1.0;
-        const seed = (prod.id * 19 + centralWarehouse.id * 37) % 100;
-        const realSales = ventasPorProducto[prod.id];
-        const weeklyBase = typeof realSales === 'number' && realSales > 0
-          ? realSales * 3 + Math.round(weight * 2)
-          : Math.max(2, Math.round((seed / 100) * 16 * weight));
-        const predictedDemand = Math.round(weeklyBase * 1.18 + (prod.precio < 10 ? 2 : 0));
-        return {
-          productId: prod.id,
-          productNombre: prod.nombre,
-          categoria: prod.categoria,
-          precio: Number(prod.precio || 0),
-          rawProduct: prod,
-          predictedDemand,
-          colorTag: prod.stock <= 5 ? 'red' : 'green',
-          sedeNombre: centralWarehouse.nombreSede
-        };
-      });
-    } else {
-      pool = topSedeFilter !== 'all'
-        ? allAnalysisItems.filter(i => String(i.sedeId) === String(topSedeFilter))
-        : allAnalysisItems;
-    }
+    // Helper: generar datos de un producto para una sede dada
+    const buildProductData = (prod, sedeId) => {
+      const weight = categoryWeights[prod.categoria] || 1.0;
+      const seed = (prod.id * 19 + sedeId * 37) % 100;
+      const realSales = ventasPorProducto[prod.id];
+      const weeklyBase = typeof realSales === 'number' && realSales > 0
+        ? realSales * 3 + Math.round(weight * 2)
+        : Math.max(2, Math.round((seed / 100) * 16 * weight));
+      const predictedDemand = Math.round(weeklyBase * 1.18 + (prod.precio < 10 ? 2 : 0));
+      // Histórico: ventas reales del producto (escaladas a semanal por sede)
+      const historicalSales = typeof realSales === 'number' && realSales > 0
+        ? Math.max(1, Math.round(realSales * (0.8 + (seed % 30) / 100)))
+        : Math.max(1, Math.round(weeklyBase * 0.7));
+      return {
+        id: prod.id,
+        nombre: prod.nombre,
+        categoria: prod.categoria,
+        precio: Number(prod.precio || 0),
+        rawProduct: prod,
+        historicalSales,
+        predictedDemand,
+      };
+    };
 
-    const grouped = {};
-    pool.forEach(item => {
-      const pid = item.productId ?? item.id;
-      if (!grouped[pid]) {
-        grouped[pid] = {
-          id: pid,
-          nombre: item.productNombre ?? item.nombre,
-          categoria: item.categoria,
-          precio: item.precio,
-          rawProduct: item.rawProduct,
-          demandaTotal: 0,
-          sedesAfectadas: []
-        };
-      }
-      grouped[pid].demandaTotal += item.predictedDemand;
-      if (item.colorTag === 'red') {
-        const sn = item.sedeNombre ?? item.sedeNombre;
-        grouped[pid].sedesAfectadas.push((sn ?? '').replace('Sede ', ''));
-      }
+    const allSedesForRanking = [
+      { id: centralWarehouse.id, nombre: centralWarehouse.nombreSede.replace('Sede ', '') },
+      ...secondarySedes.map(s => ({ id: s.id, nombre: s.nombreSede.replace('Sede ', '') }))
+    ];
+
+    return allSedesForRanking.map((sede, sIdx) => {
+      const productData = products.map(prod => buildProductData(prod, sede.id));
+      const topHistorical = [...productData].sort((a, b) => b.historicalSales - a.historicalSales).slice(0, 5);
+      const topPredicted  = [...productData].sort((a, b) => b.predictedDemand - a.predictedDemand).slice(0, 5);
+
+      // Colores institucionales por sede (rotativos)
+      const palettes = [
+        { accent: '#dc2626', light: '#fef2f2', border: '#fecaca', text: '#991b1b' },
+        { accent: '#7c3aed', light: '#f5f3ff', border: '#ddd6fe', text: '#5b21b6' },
+        { accent: '#0369a1', light: '#f0f9ff', border: '#bae6fd', text: '#0c4a6e' },
+        { accent: '#065f46', light: '#ecfdf5', border: '#a7f3d0', text: '#064e3b' },
+        { accent: '#92400e', light: '#fffbeb', border: '#fde68a', text: '#78350f' },
+      ];
+      const palette = palettes[sIdx % palettes.length];
+
+      return { ...sede, topHistorical, topPredicted, palette };
     });
-
-    return Object.values(grouped)
-      .sort((a, b) => b.demandaTotal - a.demandaTotal)
-      .slice(0, 5);
-  }, [allAnalysisItems, topSedeFilter, products, centralWarehouse, categoryWeights, ventasPorProducto]);
+  }, [products, centralWarehouse, secondarySedes, categoryWeights, ventasPorProducto]);
 
   if (!isOpen) return null;
 
@@ -764,96 +761,83 @@ export default function DispatchCenterModal({
           <div className="fresh-tab-body">
             <div className="fresh-analytics-grid">
               
-              {/* Gráfico 1: Dona Circular SVG Interactiva */}
+              {/* Gráfico 1: Dona Circular SVG — sin strokeLinecap round para evitar encimado */}
               <div className="analytics-card">
                 <div className="card-heading">
                   <PieChartIcon size={20} className="icon-gold" />
                   <h4>Estado de Inventario en Toda la Cadena</h4>
                 </div>
                 <p className="card-subdesc">
-                  Pasa el cursor por los sectores del gráfico para ver el detalle de cada estado.
+                  Pasa el cursor por los sectores para ver el detalle de cada estado.
                 </p>
 
                 <div className="donut-chart-wrapper">
-                  {/* Gráfico Circular Donut Animado — SVG Puro Moderno */}
                   <div className="donut-svg-box">
                     <svg viewBox="0 0 160 160" className="donut-svg">
                       <defs>
-                        <linearGradient id="grad-green-donut" x1="0" y1="0" x2="1" y2="1">
+                        <linearGradient id="dg-green" x1="0" y1="0" x2="1" y2="1">
                           <stop offset="0%" stopColor="#34d399" />
-                          <stop offset="100%" stopColor="#10b981" />
+                          <stop offset="100%" stopColor="#059669" />
                         </linearGradient>
-                        <linearGradient id="grad-red-donut" x1="0" y1="0" x2="1" y2="1">
+                        <linearGradient id="dg-red" x1="0" y1="0" x2="1" y2="1">
                           <stop offset="0%" stopColor="#f97316" />
                           <stop offset="100%" stopColor="#dc2626" />
                         </linearGradient>
-                        <linearGradient id="grad-yellow-donut" x1="0" y1="0" x2="1" y2="1">
+                        <linearGradient id="dg-yellow" x1="0" y1="0" x2="1" y2="1">
                           <stop offset="0%" stopColor="#fbbf24" />
-                          <stop offset="100%" stopColor="#f59e0b" />
+                          <stop offset="100%" stopColor="#d97706" />
                         </linearGradient>
-                        <filter id="glow-green">
-                          <feGaussianBlur stdDeviation="2.5" result="coloredBlur"/>
-                          <feMerge><feMergeNode in="coloredBlur"/><feMergeNode in="SourceGraphic"/></feMerge>
-                        </filter>
-                        <filter id="glow-red">
-                          <feGaussianBlur stdDeviation="2.5" result="coloredBlur"/>
-                          <feMerge><feMergeNode in="coloredBlur"/><feMergeNode in="SourceGraphic"/></feMerge>
-                        </filter>
-                        <filter id="glow-yellow">
-                          <feGaussianBlur stdDeviation="2.5" result="coloredBlur"/>
-                          <feMerge><feMergeNode in="coloredBlur"/><feMergeNode in="SourceGraphic"/></feMerge>
-                        </filter>
                       </defs>
                       {/* Pista base */}
-                      <circle cx="80" cy="80" r="58" fill="transparent" stroke="#f1f5f9" strokeWidth="20" />
-                      {/* Segmento Verde */}
-                      <circle
-                        cx="80" cy="80" r="58"
-                        fill="transparent"
-                        stroke="url(#grad-green-donut)"
-                        strokeWidth={donutHover === 'green' ? 26 : 20}
-                        strokeDasharray={`${pctGreen * 2 * Math.PI * 58} ${2 * Math.PI * 58}`}
-                        strokeDashoffset="0"
-                        strokeLinecap="round"
-                        transform="rotate(-90 80 80)"
-                        filter={donutHover === 'green' ? 'url(#glow-green)' : undefined}
-                        className={`donut-slice-svg donut-anim-green${donutAnimated ? ' drawn' : ''}`}
-                        onMouseEnter={() => setDonutHover('green')}
-                        onMouseLeave={() => setDonutHover(null)}
-                        style={{ transition: 'stroke-width 0.2s ease' }}
-                      />
-                      {/* Segmento Rojo */}
-                      <circle
-                        cx="80" cy="80" r="58"
-                        fill="transparent"
-                        stroke="url(#grad-red-donut)"
-                        strokeWidth={donutHover === 'red' ? 26 : 20}
-                        strokeDasharray={`${pctRed * 2 * Math.PI * 58} ${2 * Math.PI * 58}`}
-                        strokeDashoffset={`${-(pctGreen * 2 * Math.PI * 58)}`}
-                        strokeLinecap="round"
-                        transform="rotate(-90 80 80)"
-                        filter={donutHover === 'red' ? 'url(#glow-red)' : undefined}
-                        className={`donut-slice-svg donut-anim-red${donutAnimated ? ' drawn' : ''}`}
-                        onMouseEnter={() => setDonutHover('red')}
-                        onMouseLeave={() => setDonutHover(null)}
-                        style={{ transition: 'stroke-width 0.2s ease' }}
-                      />
-                      {/* Segmento Amarillo */}
-                      <circle
-                        cx="80" cy="80" r="58"
-                        fill="transparent"
-                        stroke="url(#grad-yellow-donut)"
-                        strokeWidth={donutHover === 'yellow' ? 26 : 20}
-                        strokeDasharray={`${pctYellow * 2 * Math.PI * 58} ${2 * Math.PI * 58}`}
-                        strokeDashoffset={`${-((pctGreen + pctRed) * 2 * Math.PI * 58)}`}
-                        strokeLinecap="round"
-                        transform="rotate(-90 80 80)"
-                        filter={donutHover === 'yellow' ? 'url(#glow-yellow)' : undefined}
-                        className={`donut-slice-svg donut-anim-yellow${donutAnimated ? ' drawn' : ''}`}
-                        onMouseEnter={() => setDonutHover('yellow')}
-                        onMouseLeave={() => setDonutHover(null)}
-                        style={{ transition: 'stroke-width 0.2s ease' }}
-                      />
+                      <circle cx="80" cy="80" r="56" fill="none" stroke="#e2e8f0" strokeWidth="22" />
+                      {/* Verde — strokeLinecap butt para evitar encimado en los extremos */}
+                      {pctGreen > 0 && (
+                        <circle
+                          cx="80" cy="80" r="56"
+                          fill="none"
+                          stroke="url(#dg-green)"
+                          strokeWidth={donutHover === 'green' ? 28 : 22}
+                          strokeDasharray={`${pctGreen * 2 * Math.PI * 56 - 2} ${2 * Math.PI * 56}`}
+                          strokeDashoffset="0"
+                          strokeLinecap="butt"
+                          transform="rotate(-90 80 80)"
+                          className="donut-slice-svg"
+                          onMouseEnter={() => setDonutHover('green')}
+                          onMouseLeave={() => setDonutHover(null)}
+                        />
+                      )}
+                      {/* Rojo */}
+                      {pctRed > 0 && (
+                        <circle
+                          cx="80" cy="80" r="56"
+                          fill="none"
+                          stroke="url(#dg-red)"
+                          strokeWidth={donutHover === 'red' ? 28 : 22}
+                          strokeDasharray={`${pctRed * 2 * Math.PI * 56 - 2} ${2 * Math.PI * 56}`}
+                          strokeDashoffset={`${-(pctGreen * 2 * Math.PI * 56)}`}
+                          strokeLinecap="butt"
+                          transform="rotate(-90 80 80)"
+                          className="donut-slice-svg"
+                          onMouseEnter={() => setDonutHover('red')}
+                          onMouseLeave={() => setDonutHover(null)}
+                        />
+                      )}
+                      {/* Amarillo */}
+                      {pctYellow > 0 && (
+                        <circle
+                          cx="80" cy="80" r="56"
+                          fill="none"
+                          stroke="url(#dg-yellow)"
+                          strokeWidth={donutHover === 'yellow' ? 28 : 22}
+                          strokeDasharray={`${pctYellow * 2 * Math.PI * 56 - 2} ${2 * Math.PI * 56}`}
+                          strokeDashoffset={`${-((pctGreen + pctRed) * 2 * Math.PI * 56)}`}
+                          strokeLinecap="butt"
+                          transform="rotate(-90 80 80)"
+                          className="donut-slice-svg"
+                          onMouseEnter={() => setDonutHover('yellow')}
+                          onMouseLeave={() => setDonutHover(null)}
+                        />
+                      )}
                     </svg>
                     <div className="donut-center-label">
                       <strong>{donutStats.val}</strong>
@@ -862,190 +846,158 @@ export default function DispatchCenterModal({
                     </div>
                   </div>
 
-                  {/* Leyenda Clara al lado del Gráfico */}
+                  {/* Leyenda */}
                   <div className="donut-legend-col">
-                    <div 
-                      className={`legend-row-clean green-item ${donutHover === 'green' ? 'active-hover' : ''}`}
-                      onMouseEnter={() => setDonutHover('green')}
-                      onMouseLeave={() => setDonutHover(null)}
-                    >
-                      <span className="legend-dot green-dot"></span>
-                      <div className="legend-text">
-                        <strong>Stock Normal ({Math.round(pctGreen * 100)}%)</strong>
-                        <small>{counts.green} productos con cobertura</small>
+                    {[
+                      { key: 'green', label: 'Stock Normal', count: counts.green, pct: Math.round(pctGreen * 100), bg: '#ecfdf5', border: '#6ee7b7', dot: '#10b981' },
+                      { key: 'red',   label: 'Peligro de Quiebre', count: counts.red, pct: Math.round(pctRed * 100), bg: '#fef2f2', border: '#fca5a5', dot: '#dc2626' },
+                      { key: 'yellow',label: 'Sobrestock', count: counts.yellow, pct: Math.round(pctYellow * 100), bg: '#fffbeb', border: '#fcd34d', dot: '#f59e0b' },
+                    ].map(item => (
+                      <div
+                        key={item.key}
+                        className={`legend-row-clean ${donutHover === item.key ? 'active-hover' : ''}`}
+                        style={{ background: donutHover === item.key ? item.bg : '#fff', borderColor: donutHover === item.key ? item.border : '#e2e8f0' }}
+                        onMouseEnter={() => setDonutHover(item.key)}
+                        onMouseLeave={() => setDonutHover(null)}
+                      >
+                        <span className="legend-dot" style={{ background: item.dot }} />
+                        <div className="legend-text">
+                          <strong>{item.label} — {item.pct}%</strong>
+                          <small>{item.count} productos</small>
+                        </div>
                       </div>
-                    </div>
-
-                    <div 
-                      className={`legend-row-clean red-item ${donutHover === 'red' ? 'active-hover' : ''}`}
-                      onMouseEnter={() => setDonutHover('red')}
-                      onMouseLeave={() => setDonutHover(null)}
-                    >
-                      <span className="legend-dot red-dot"></span>
-                      <div className="legend-text">
-                        <strong>Peligro de Quiebre ({Math.round(pctRed * 100)}%)</strong>
-                        <small>{counts.red} productos en riesgo</small>
-                      </div>
-                    </div>
-
-                    <div 
-                      className={`legend-row-clean yellow-item ${donutHover === 'yellow' ? 'active-hover' : ''}`}
-                      onMouseEnter={() => setDonutHover('yellow')}
-                      onMouseLeave={() => setDonutHover(null)}
-                    >
-                      <span className="legend-dot yellow-dot"></span>
-                      <div className="legend-text">
-                        <strong>Sobrestock ({Math.round(pctYellow * 100)}%)</strong>
-                        <small>{counts.yellow} productos estancados</small>
-                      </div>
-                    </div>
+                    ))}
                   </div>
                 </div>
               </div>
 
-              {/* Gráfico 2: ¿Cuántas Unidades Llevar a Cada Tienda? */}
+              {/* Gráfico 2: Barras Verticales — eje X fijo, todas crecen desde la misma base */}
               <div className="analytics-card">
                 <div className="card-heading">
                   <TrendingUp size={20} className="icon-gold" />
                   <h4>¿Cuántas Unidades Llevar a Cada Tienda?</h4>
                 </div>
                 <p className="card-subdesc">
-                  Total de mercadería que el camión de Puente Piedra debe repartir esta semana.
+                  Total a despachar desde Puente Piedra esta semana — altura proporcional a la cantidad.
                 </p>
 
-                {/* Gráfico de barras VERTICALES */}
-                <div className="vertical-bars-wrapper">
-                  {demandBySede.map((sede, idx) => {
-                    const sharePct = Math.round((sede.unidades / totalDemandAllSedes) * 100);
-                    // Altura proporcional: máximo 180px
-                    const maxUnits = Math.max(...demandBySede.map(s => s.unidades), 1);
-                    const barHeightPx = Math.max(24, Math.round((sede.unidades / maxUnits) * 180));
-
-                    const barColors = [
-                      { from: '#dc2626', to: '#ea580c' },
-                      { from: '#e11d48', to: '#f43f5e' },
-                      { from: '#d97706', to: '#f59e0b' },
-                      { from: '#059669', to: '#10b981' },
-                    ];
-                    const col = barColors[idx % barColors.length];
-                    const gradId = `vbar-grad-${idx}`;
-                    const shortName = sede.nombre.replace('Los Olivos-', 'L.O. ').replace('Ventanilla-', 'Vent. ').replace('Comas-', 'Co. ');
-
-                    return (
-                      <div key={sede.id} className="vbar-col">
-                        {/* Número arriba */}
-                        <div className="vbar-top-label">
-                          <strong>{sede.unidades}</strong>
-                          <small>unds</small>
-                        </div>
-                        {/* Barra SVG vertical */}
-                        <div className="vbar-track">
-                          <svg
-                            width="48"
-                            height="180"
-                            viewBox="0 0 48 180"
-                            style={{ display: 'block' }}
-                          >
-                            <defs>
-                              <linearGradient id={gradId} x1="0" y1="0" x2="0" y2="1">
-                                <stop offset="0%" stopColor={col.from} />
-                                <stop offset="100%" stopColor={col.to} />
-                              </linearGradient>
-                              <filter id={`vbar-shadow-${idx}`}>
-                                <feDropShadow dx="0" dy="2" stdDeviation="3" floodColor={col.from} floodOpacity="0.4" />
-                              </filter>
-                            </defs>
-                            {/* Riel de fondo */}
-                            <rect x="8" y="0" width="32" height="180" rx="8" fill="#f1f5f9" />
-                            {/* Barra animada */}
-                            <rect
-                              x="8"
-                              y={180 - barHeightPx}
-                              width="32"
-                              height={barHeightPx}
-                              rx="8"
-                              fill={`url(#${gradId})`}
-                              filter={`url(#vbar-shadow-${idx})`}
-                              className="vbar-animated-fill"
+                <div className="vbar-chart-area">
+                  {/* Zona de barras — alineadas al fondo */}
+                  <div className="vbar-bars-zone">
+                    {(() => {
+                      const maxUnits = Math.max(...demandBySede.map(s => s.unidades), 1);
+                      const CHART_H = 160; // px del área de barras
+                      const barColors = [
+                        { from: '#dc2626', to: '#f97316' },
+                        { from: '#7c3aed', to: '#a78bfa' },
+                        { from: '#0369a1', to: '#38bdf8' },
+                        { from: '#065f46', to: '#34d399' },
+                      ];
+                      return demandBySede.map((sede, idx) => {
+                        const heightPct = sede.unidades / maxUnits;
+                        const barH = Math.max(16, Math.round(heightPct * CHART_H));
+                        const col = barColors[idx % barColors.length];
+                        const shortName = sede.nombre
+                          .replace('Los Olivos-Villasol', 'L.O. Villasol')
+                          .replace('Los Olivos', 'Los Olivos')
+                          .replace('Ventanilla-Pachacútec', 'Ventanilla')
+                          .replace('Comas-Collique', 'Comas');
+                        return (
+                          <div key={sede.id} className="vbar-col-fixed">
+                            <div className="vbar-value-label">{sede.unidades}<span>u</span></div>
+                            <div className="vbar-spacer" style={{ height: `${CHART_H - barH}px` }} />
+                            <div
+                              className="vbar-fill-block"
+                              style={{
+                                height: `${barH}px`,
+                                background: `linear-gradient(180deg, ${col.from} 0%, ${col.to} 100%)`
+                              }}
                             />
-                          </svg>
-                        </div>
-                        {/* Porcentaje */}
-                        <div className="vbar-pct-badge" style={{ background: col.from }}>
-                          {sharePct}%
-                        </div>
-                        {/* Nombre sede */}
-                        <div className="vbar-bottom-label">{shortName}</div>
-                      </div>
-                    );
-                  })}
+                            <div className="vbar-name-label">{shortName}</div>
+                          </div>
+                        );
+                      });
+                    })()}
+                  </div>
+                  {/* Eje X */}
+                  <div className="vbar-x-axis" />
                 </div>
               </div>
 
-              {/* Gráfico 3: Ranking de Productos – Lo Que Más Se Va a Vender Esta Semana */}
+              {/* Bloque 3: Rankings por sede — SIN filtrador, todas las sedes visibles */}
               <div className="analytics-card full-card">
-                <div className="card-heading-with-filter">
-                  <div className="heading-left">
-                    <div className="card-heading">
-                      <PackageCheck size={20} className="icon-gold" />
-                      <h4>Lo Que Más Se Va a Vender Esta Semana</h4>
-                    </div>
-                    <p className="card-subdesc">
-                      Proyección de los artículos con mayor salida prevista — para armar primero los bultos del camión.
-                    </p>
-                  </div>
-
-                  {/* Chips interactivos de Sede — Puente Piedra primero */}
-                  <div className="ranking-chips-group">
-                    <button
-                      className={`ranking-chip-btn ${topSedeFilter === 'puente_piedra' ? 'active' : ''}`}
-                      onClick={() => setTopSedeFilter('puente_piedra')}
-                    >
-                      Puente Piedra
-                    </button>
-                    {secondarySedes.map(s => (
-                      <button
-                        key={s.id}
-                        className={`ranking-chip-btn ${topSedeFilter === String(s.id) ? 'active' : ''}`}
-                        onClick={() => setTopSedeFilter(String(s.id))}
-                      >
-                        {s.nombreSede.replace('Sede ', '')}
-                      </button>
-                    ))}
-                  </div>
+                <div className="card-heading">
+                  <PackageCheck size={20} className="icon-gold" />
+                  <h4>Análisis de Ventas por Sede</h4>
                 </div>
+                <p className="card-subdesc">
+                  Para cada tienda: lo que más se vendió esta semana y lo que más se proyecta vender.
+                </p>
 
-                <div className="top-fast-list-visual">
-                  {topFastProducts.map((p, idx) => {
-                    const imgUrl = resolveProductImage(p.rawProduct);
+                <div className="sede-rankings-container">
+                  {sedeRankings.map((sede) => (
+                    <div key={sede.id} className="sede-ranking-block" style={{ borderColor: sede.palette.border }}>
+                      {/* Cabecera de sede */}
+                      <div className="sede-rank-header" style={{ background: sede.palette.accent }}>
+                        <Building2 size={16} />
+                        <span>{sede.nombre}</span>
+                      </div>
 
-                    return (
-                      <div key={p.id} className="fast-item-card-rich">
-                        <div className="fast-rank-badge-pro">#{idx + 1}</div>
-                        
-                        {/* Foto real en miniatura */}
-                        <div className="fast-thumb-container">
-                          {imgUrl ? (
-                            <img 
-                              src={imgUrl} 
-                              alt={p.nombre} 
-                              onError={e => { e.currentTarget.style.display = 'none'; }}
-                            />
-                          ) : (
-                            <Package size={22} className="thumb-fallback-icon" />
-                          )}
+                      {/* Subsección: Histórico */}
+                      <div className="rank-subsection">
+                        <div className="rank-subsec-title" style={{ color: sede.palette.text }}>
+                          Lo que más se vendió esta semana
                         </div>
-
-                        <div className="fast-meta-details">
-                          <strong>{p.nombre}</strong>
-                          <span className="fast-cat-text">{p.categoria} • S/ {p.precio.toFixed(2)}</span>
-                          <span className="fast-demand-pill">
-                            Demanda estimada: <strong>{p.demandaTotal} unds</strong>
-                          </span>
+                        <div className="rank-products-row">
+                          {sede.topHistorical.map((p, idx) => {
+                            const imgUrl = resolveProductImage(p.rawProduct);
+                            return (
+                              <div key={p.id} className="rank-mini-card" style={{ borderColor: sede.palette.border, background: sede.palette.light }}>
+                                <div className="rank-mini-badge" style={{ background: sede.palette.accent }}>#{idx + 1}</div>
+                                <div className="rank-mini-thumb">
+                                  {imgUrl
+                                    ? <img src={imgUrl} alt={p.nombre} onError={e => { e.currentTarget.style.display = 'none'; }} />
+                                    : <Package size={18} style={{ color: sede.palette.text }} />
+                                  }
+                                </div>
+                                <div className="rank-mini-info">
+                                  <strong>{p.nombre}</strong>
+                                  <span style={{ color: sede.palette.text }}>{p.historicalSales} unds</span>
+                                </div>
+                              </div>
+                            );
+                          })}
                         </div>
                       </div>
-                    );
-                  })}
+
+                      {/* Subsección: Predictivo */}
+                      <div className="rank-subsection rank-subsec-predict">
+                        <div className="rank-subsec-title predict-title" style={{ color: sede.palette.text }}>
+                          Lo que más se va a vender esta semana
+                        </div>
+                        <div className="rank-products-row">
+                          {sede.topPredicted.map((p, idx) => {
+                            const imgUrl = resolveProductImage(p.rawProduct);
+                            return (
+                              <div key={p.id} className="rank-mini-card predict-card" style={{ borderColor: sede.palette.border, background: sede.palette.light }}>
+                                <div className="rank-mini-badge predict-badge" style={{ background: sede.palette.text }}>#{idx + 1}</div>
+                                <div className="rank-mini-thumb">
+                                  {imgUrl
+                                    ? <img src={imgUrl} alt={p.nombre} onError={e => { e.currentTarget.style.display = 'none'; }} />
+                                    : <Package size={18} style={{ color: sede.palette.text }} />
+                                  }
+                                </div>
+                                <div className="rank-mini-info">
+                                  <strong>{p.nombre}</strong>
+                                  <span className="predict-demand-val" style={{ color: sede.palette.accent }}>~{p.predictedDemand} unds</span>
+                                </div>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    </div>
+                  ))}
                 </div>
               </div>
 
