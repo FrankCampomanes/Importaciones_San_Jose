@@ -46,8 +46,9 @@ export default function DispatchCenterModal({
   const [calcCustomAdjustment, setCalcCustomAdjustment] = useState('');
 
   // Estados interactivos de Gráficos (Pestaña 3)
-  const [topSedeFilter, setTopSedeFilter] = useState('all');
+  const [topSedeFilter, setTopSedeFilter] = useState('puente_piedra');
   const [donutHover, setDonutHover] = useState(null); // 'green' | 'red' | 'yellow' | null
+  const [donutAnimated, setDonutAnimated] = useState(false);
 
   // Identificar el Almacén Central (Puente Piedra) y Sedes Receptoras
   const centralWarehouse = useMemo(() => {
@@ -249,19 +250,45 @@ export default function DispatchCenterModal({
     return demandBySede.reduce((acc, curr) => acc + curr.unidades, 0) || 1;
   }, [demandBySede]);
 
-  // Top productos de mayor rotación filtrable por sede para Pestaña 3
+  // Top productos filtrable por sede para Pestaña 3
+  // Para Puente Piedra, generamos datos predictivos usando su propio seed
   const topFastProducts = useMemo(() => {
-    let pool = allAnalysisItems;
-    if (topSedeFilter !== 'all') {
-      pool = pool.filter(i => String(i.sedeId) === String(topSedeFilter));
+    let pool;
+
+    if (topSedeFilter === 'puente_piedra') {
+      // Puente Piedra también vende — generamos predicción con su propio seed
+      pool = products.map(prod => {
+        const weight = categoryWeights[prod.categoria] || 1.0;
+        const seed = (prod.id * 19 + centralWarehouse.id * 37) % 100;
+        const realSales = ventasPorProducto[prod.id];
+        const weeklyBase = typeof realSales === 'number' && realSales > 0
+          ? realSales * 3 + Math.round(weight * 2)
+          : Math.max(2, Math.round((seed / 100) * 16 * weight));
+        const predictedDemand = Math.round(weeklyBase * 1.18 + (prod.precio < 10 ? 2 : 0));
+        return {
+          productId: prod.id,
+          productNombre: prod.nombre,
+          categoria: prod.categoria,
+          precio: Number(prod.precio || 0),
+          rawProduct: prod,
+          predictedDemand,
+          colorTag: prod.stock <= 5 ? 'red' : 'green',
+          sedeNombre: centralWarehouse.nombreSede
+        };
+      });
+    } else {
+      pool = topSedeFilter !== 'all'
+        ? allAnalysisItems.filter(i => String(i.sedeId) === String(topSedeFilter))
+        : allAnalysisItems;
     }
 
     const grouped = {};
     pool.forEach(item => {
-      if (!grouped[item.productId]) {
-        grouped[item.productId] = {
-          id: item.productId,
-          nombre: item.productNombre,
+      const pid = item.productId ?? item.id;
+      if (!grouped[pid]) {
+        grouped[pid] = {
+          id: pid,
+          nombre: item.productNombre ?? item.nombre,
           categoria: item.categoria,
           precio: item.precio,
           rawProduct: item.rawProduct,
@@ -269,29 +296,34 @@ export default function DispatchCenterModal({
           sedesAfectadas: []
         };
       }
-      grouped[item.productId].demandaTotal += item.predictedDemand;
+      grouped[pid].demandaTotal += item.predictedDemand;
       if (item.colorTag === 'red') {
-        grouped[item.productId].sedesAfectadas.push(item.sedeNombre.replace('Sede ', ''));
+        const sn = item.sedeNombre ?? item.sedeNombre;
+        grouped[pid].sedesAfectadas.push((sn ?? '').replace('Sede ', ''));
       }
     });
 
     return Object.values(grouped)
       .sort((a, b) => b.demandaTotal - a.demandaTotal)
       .slice(0, 5);
-  }, [allAnalysisItems, topSedeFilter]);
+  }, [allAnalysisItems, topSedeFilter, products, centralWarehouse, categoryWeights, ventasPorProducto]);
 
   if (!isOpen) return null;
 
-  // Cálculo trigonométrico para el Donut Chart SVG
+  // Disparar animación del donut cuando se abre pestaña analytics
+  if (activeTab === 'analytics' && !donutAnimated) {
+    setTimeout(() => setDonutAnimated(true), 50);
+  }
+  if (activeTab !== 'analytics' && donutAnimated) {
+    setDonutAnimated(false);
+  }
+
+  // Cálculo trigonométrico para el Donut Chart SVG (radio 58 → viewBox 160x160)
   const totalCount = counts.total || 1;
   const pctGreen = counts.green / totalCount;
   const pctRed = counts.red / totalCount;
   const pctYellow = counts.yellow / totalCount;
-  const circumference = 2 * Math.PI * 50; // radio 50 -> circunf ~314.16
-
-  const lenGreen = pctGreen * circumference;
-  const lenRed = pctRed * circumference;
-  const lenYellow = pctYellow * circumference;
+  // circumference ya no se usa como var separada (se inlinea en el JSX)
 
   // Texto dinámico para el centro del Donut en Hover
   const donutCenterContent = () => {
@@ -743,66 +775,84 @@ export default function DispatchCenterModal({
                 </p>
 
                 <div className="donut-chart-wrapper">
-                  {/* Gráfico Circular Donut en SVG Puro Interactivo */}
+                  {/* Gráfico Circular Donut Animado — SVG Puro Moderno */}
                   <div className="donut-svg-box">
-                    <svg viewBox="0 0 140 140" className="donut-svg">
+                    <svg viewBox="0 0 160 160" className="donut-svg">
                       <defs>
-                        <filter id="donutShadow" x="-10%" y="-10%" width="120%" height="120%">
-                          <feDropShadow dx="0" dy="2" stdDeviation="3" floodOpacity="0.1" />
+                        <linearGradient id="grad-green-donut" x1="0" y1="0" x2="1" y2="1">
+                          <stop offset="0%" stopColor="#34d399" />
+                          <stop offset="100%" stopColor="#10b981" />
+                        </linearGradient>
+                        <linearGradient id="grad-red-donut" x1="0" y1="0" x2="1" y2="1">
+                          <stop offset="0%" stopColor="#f97316" />
+                          <stop offset="100%" stopColor="#dc2626" />
+                        </linearGradient>
+                        <linearGradient id="grad-yellow-donut" x1="0" y1="0" x2="1" y2="1">
+                          <stop offset="0%" stopColor="#fbbf24" />
+                          <stop offset="100%" stopColor="#f59e0b" />
+                        </linearGradient>
+                        <filter id="glow-green">
+                          <feGaussianBlur stdDeviation="2.5" result="coloredBlur"/>
+                          <feMerge><feMergeNode in="coloredBlur"/><feMergeNode in="SourceGraphic"/></feMerge>
+                        </filter>
+                        <filter id="glow-red">
+                          <feGaussianBlur stdDeviation="2.5" result="coloredBlur"/>
+                          <feMerge><feMergeNode in="coloredBlur"/><feMergeNode in="SourceGraphic"/></feMerge>
+                        </filter>
+                        <filter id="glow-yellow">
+                          <feGaussianBlur stdDeviation="2.5" result="coloredBlur"/>
+                          <feMerge><feMergeNode in="coloredBlur"/><feMergeNode in="SourceGraphic"/></feMerge>
                         </filter>
                       </defs>
-                      <circle 
-                        cx="70" 
-                        cy="70" 
-                        r="50" 
-                        fill="transparent" 
-                        stroke="#f1f5f9" 
-                        strokeWidth="18" 
-                      />
-                      {/* Segmento Verde (Normal) */}
-                      <circle 
-                        cx="70" 
-                        cy="70" 
-                        r="50" 
-                        fill="transparent" 
-                        stroke="#10b981" 
-                        strokeWidth={donutHover === 'green' ? 22 : 18}
-                        strokeDasharray={`${lenGreen} ${circumference - lenGreen}`}
+                      {/* Pista base */}
+                      <circle cx="80" cy="80" r="58" fill="transparent" stroke="#f1f5f9" strokeWidth="20" />
+                      {/* Segmento Verde */}
+                      <circle
+                        cx="80" cy="80" r="58"
+                        fill="transparent"
+                        stroke="url(#grad-green-donut)"
+                        strokeWidth={donutHover === 'green' ? 26 : 20}
+                        strokeDasharray={`${pctGreen * 2 * Math.PI * 58} ${2 * Math.PI * 58}`}
                         strokeDashoffset="0"
-                        transform="rotate(-90 70 70)"
-                        className="donut-slice-svg"
+                        strokeLinecap="round"
+                        transform="rotate(-90 80 80)"
+                        filter={donutHover === 'green' ? 'url(#glow-green)' : undefined}
+                        className={`donut-slice-svg donut-anim-green${donutAnimated ? ' drawn' : ''}`}
                         onMouseEnter={() => setDonutHover('green')}
                         onMouseLeave={() => setDonutHover(null)}
+                        style={{ transition: 'stroke-width 0.2s ease' }}
                       />
-                      {/* Segmento Rojo (Peligro) */}
-                      <circle 
-                        cx="70" 
-                        cy="70" 
-                        r="50" 
-                        fill="transparent" 
-                        stroke="#ef4444" 
-                        strokeWidth={donutHover === 'red' ? 22 : 18}
-                        strokeDasharray={`${lenRed} ${circumference - lenRed}`}
-                        strokeDashoffset={`${-lenGreen}`}
-                        transform="rotate(-90 70 70)"
-                        className="donut-slice-svg"
+                      {/* Segmento Rojo */}
+                      <circle
+                        cx="80" cy="80" r="58"
+                        fill="transparent"
+                        stroke="url(#grad-red-donut)"
+                        strokeWidth={donutHover === 'red' ? 26 : 20}
+                        strokeDasharray={`${pctRed * 2 * Math.PI * 58} ${2 * Math.PI * 58}`}
+                        strokeDashoffset={`${-(pctGreen * 2 * Math.PI * 58)}`}
+                        strokeLinecap="round"
+                        transform="rotate(-90 80 80)"
+                        filter={donutHover === 'red' ? 'url(#glow-red)' : undefined}
+                        className={`donut-slice-svg donut-anim-red${donutAnimated ? ' drawn' : ''}`}
                         onMouseEnter={() => setDonutHover('red')}
                         onMouseLeave={() => setDonutHover(null)}
+                        style={{ transition: 'stroke-width 0.2s ease' }}
                       />
-                      {/* Segmento Amarillo (Sobrestock) */}
-                      <circle 
-                        cx="70" 
-                        cy="70" 
-                        r="50" 
-                        fill="transparent" 
-                        stroke="#f59e0b" 
-                        strokeWidth={donutHover === 'yellow' ? 22 : 18}
-                        strokeDasharray={`${lenYellow} ${circumference - lenYellow}`}
-                        strokeDashoffset={`${-(lenGreen + lenRed)}`}
-                        transform="rotate(-90 70 70)"
-                        className="donut-slice-svg"
+                      {/* Segmento Amarillo */}
+                      <circle
+                        cx="80" cy="80" r="58"
+                        fill="transparent"
+                        stroke="url(#grad-yellow-donut)"
+                        strokeWidth={donutHover === 'yellow' ? 26 : 20}
+                        strokeDasharray={`${pctYellow * 2 * Math.PI * 58} ${2 * Math.PI * 58}`}
+                        strokeDashoffset={`${-((pctGreen + pctRed) * 2 * Math.PI * 58)}`}
+                        strokeLinecap="round"
+                        transform="rotate(-90 80 80)"
+                        filter={donutHover === 'yellow' ? 'url(#glow-yellow)' : undefined}
+                        className={`donut-slice-svg donut-anim-yellow${donutAnimated ? ' drawn' : ''}`}
                         onMouseEnter={() => setDonutHover('yellow')}
                         onMouseLeave={() => setDonutHover(null)}
+                        style={{ transition: 'stroke-width 0.2s ease' }}
                       />
                     </svg>
                     <div className="donut-center-label">
@@ -863,66 +913,98 @@ export default function DispatchCenterModal({
                   Total de mercadería que el camión de Puente Piedra debe repartir esta semana.
                 </p>
 
-                <div className="bars-progress-list">
+                {/* Gráfico de barras VERTICALES */}
+                <div className="vertical-bars-wrapper">
                   {demandBySede.map((sede, idx) => {
                     const sharePct = Math.round((sede.unidades / totalDemandAllSedes) * 100);
-                    const barFill = Math.min(100, Math.max(12, sharePct * 2.2));
+                    // Altura proporcional: máximo 180px
+                    const maxUnits = Math.max(...demandBySede.map(s => s.unidades), 1);
+                    const barHeightPx = Math.max(24, Math.round((sede.unidades / maxUnits) * 180));
 
-                    // Paleta San José institucional vibrante con degradado
-                    const barGradients = [
-                      'linear-gradient(90deg, #dc2626 0%, #ea580c 100%)',
-                      'linear-gradient(90deg, #e11d48 0%, #f43f5e 100%)',
-                      'linear-gradient(90deg, #d97706 0%, #f59e0b 100%)',
-                      'linear-gradient(90deg, #059669 0%, #10b981 100%)'
+                    const barColors = [
+                      { from: '#dc2626', to: '#ea580c' },
+                      { from: '#e11d48', to: '#f43f5e' },
+                      { from: '#d97706', to: '#f59e0b' },
+                      { from: '#059669', to: '#10b981' },
                     ];
-                    const grad = barGradients[idx % barGradients.length];
+                    const col = barColors[idx % barColors.length];
+                    const gradId = `vbar-grad-${idx}`;
+                    const shortName = sede.nombre.replace('Los Olivos-', 'L.O. ').replace('Ventanilla-', 'Vent. ').replace('Comas-', 'Co. ');
 
                     return (
-                      <div key={sede.id} className="bar-row-item">
-                        <div className="bar-info-row">
-                          <span className="bar-sede-name">Sede {sede.nombre}</span>
-                          <span className="bar-units-val">
-                            <strong>{sede.unidades}</strong> unds ({sharePct}% del camión)
-                          </span>
+                      <div key={sede.id} className="vbar-col">
+                        {/* Número arriba */}
+                        <div className="vbar-top-label">
+                          <strong>{sede.unidades}</strong>
+                          <small>unds</small>
                         </div>
-                        <div className="progress-outer-track">
-                          <div 
-                            className="progress-inner-fill" 
-                            style={{ 
-                              width: `${barFill}%`,
-                              background: grad
-                            }} 
-                          />
+                        {/* Barra SVG vertical */}
+                        <div className="vbar-track">
+                          <svg
+                            width="48"
+                            height="180"
+                            viewBox="0 0 48 180"
+                            style={{ display: 'block' }}
+                          >
+                            <defs>
+                              <linearGradient id={gradId} x1="0" y1="0" x2="0" y2="1">
+                                <stop offset="0%" stopColor={col.from} />
+                                <stop offset="100%" stopColor={col.to} />
+                              </linearGradient>
+                              <filter id={`vbar-shadow-${idx}`}>
+                                <feDropShadow dx="0" dy="2" stdDeviation="3" floodColor={col.from} floodOpacity="0.4" />
+                              </filter>
+                            </defs>
+                            {/* Riel de fondo */}
+                            <rect x="8" y="0" width="32" height="180" rx="8" fill="#f1f5f9" />
+                            {/* Barra animada */}
+                            <rect
+                              x="8"
+                              y={180 - barHeightPx}
+                              width="32"
+                              height={barHeightPx}
+                              rx="8"
+                              fill={`url(#${gradId})`}
+                              filter={`url(#vbar-shadow-${idx})`}
+                              className="vbar-animated-fill"
+                            />
+                          </svg>
                         </div>
+                        {/* Porcentaje */}
+                        <div className="vbar-pct-badge" style={{ background: col.from }}>
+                          {sharePct}%
+                        </div>
+                        {/* Nombre sede */}
+                        <div className="vbar-bottom-label">{shortName}</div>
                       </div>
                     );
                   })}
                 </div>
               </div>
 
-              {/* Gráfico 3: Ranking de Productos con Foto Real y Chips de Sede */}
+              {/* Gráfico 3: Ranking de Productos – Lo Que Más Se Va a Vender Esta Semana */}
               <div className="analytics-card full-card">
                 <div className="card-heading-with-filter">
                   <div className="heading-left">
                     <div className="card-heading">
                       <PackageCheck size={20} className="icon-gold" />
-                      <h4>Productos con Mayor Rotación de la Semana</h4>
+                      <h4>Lo Que Más Se Va a Vender Esta Semana</h4>
                     </div>
                     <p className="card-subdesc">
-                      Artículos con mayor salida estimada semanal para priorizar en el armado de bultos.
+                      Proyección de los artículos con mayor salida prevista — para armar primero los bultos del camión.
                     </p>
                   </div>
 
-                  {/* Chips interactivos de Sede (en vez de dropdown simple) */}
+                  {/* Chips interactivos de Sede — Puente Piedra primero */}
                   <div className="ranking-chips-group">
-                    <button 
-                      className={`ranking-chip-btn ${topSedeFilter === 'all' ? 'active' : ''}`}
-                      onClick={() => setTopSedeFilter('all')}
+                    <button
+                      className={`ranking-chip-btn ${topSedeFilter === 'puente_piedra' ? 'active' : ''}`}
+                      onClick={() => setTopSedeFilter('puente_piedra')}
                     >
-                      Todas
+                      Puente Piedra
                     </button>
                     {secondarySedes.map(s => (
-                      <button 
+                      <button
                         key={s.id}
                         className={`ranking-chip-btn ${topSedeFilter === String(s.id) ? 'active' : ''}`}
                         onClick={() => setTopSedeFilter(String(s.id))}
