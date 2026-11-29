@@ -55,6 +55,8 @@ public class SecurityConfig {
                         .permitAll()
                         // Público
                         .requestMatchers("/api/health").permitAll()
+                        .requestMatchers("/api/predict/**").permitAll()
+                        .requestMatchers("/api/dispatch/**").permitAll()
                         .requestMatchers("/api/auth/register", "/api/auth/login").permitAll()
 
                         // Catálogo e inventario: lectura pública
