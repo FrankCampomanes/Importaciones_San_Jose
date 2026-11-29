@@ -561,6 +561,7 @@ export default function App() {
         onClose={() => setIsDispatchOpen(false)}
         products={products}
         sedes={sedes}
+        ventasPorProducto={ventasPorProducto}
       />
     </div>
   );

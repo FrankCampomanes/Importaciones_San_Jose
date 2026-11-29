@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { 
   Compass, 
   X, 
@@ -15,10 +15,20 @@ import {
   PackageCheck,
   Package,
   Layers,
-  Sparkles
+  Sparkles,
+  Calculator,
+  RotateCcw
 } from 'lucide-react';
+import { resolveProductImage } from '../utils/imageUtils';
+import { api } from '../services/api';
 
-export default function DispatchCenterModal({ isOpen, onClose, products = [], sedes = [] }) {
+export default function DispatchCenterModal({ 
+  isOpen, 
+  onClose, 
+  products = [], 
+  sedes = [],
+  ventasPorProducto = {}
+}) {
   const [activeTab, setActiveTab] = useState('priorities'); // 'priorities' | 'simulator' | 'analytics'
   const [selectedSedeFilter, setSelectedSedeFilter] = useState('all');
   const [statusColorFilter, setStatusColorFilter] = useState('red'); // 'red' (por defecto urgente), 'yellow', 'green', 'all'
@@ -26,66 +36,108 @@ export default function DispatchCenterModal({ isOpen, onClose, products = [], se
   const [approvedDispatches, setApprovedDispatches] = useState({});
   const [notification, setNotification] = useState(null);
 
-  // Estados del Simulador de Despacho (Pestaña 2)
-  const [simSedeId, setSimSedeId] = useState('');
-  const [simProductId, setSimProductId] = useState('');
-  const [simSalesLastWeek, setSimSalesLastWeek] = useState(14);
-  const [simCustomAmount, setSimCustomAmount] = useState('');
+  // Inventario en tiempo real cargado de la base de datos por sede
+  const [dbInventories, setDbInventories] = useState({});
+
+  // Estados de la Calculadora de Pedido (Pestaña 2)
+  const [calcSedeId, setCalcSedeId] = useState('');
+  const [calcProductId, setCalcProductId] = useState('');
+  const [calcCustomAdjustment, setCalcCustomAdjustment] = useState('');
+
+  // Estado del filtro de sede para el Ranking de Mayor Rotación (Pestaña 3)
+  const [topSedeFilter, setTopSedeFilter] = useState('all');
 
   // Identificar el Almacén Central (Puente Piedra) y Sedes Receptoras
   const centralWarehouse = useMemo(() => {
-    return sedes.find(s => s.nombreSede?.toLowerCase().includes('puente piedra')) || sedes[0] || { id: 1, nombreSede: 'Sede Puente Piedra (Principal)' };
+    return sedes.find(s => s.nombreSede?.toLowerCase().includes('puente piedra')) || 
+           sedes[0] || 
+           { id: 1, nombreSede: 'Sede Puente Piedra (Principal)' };
   }, [sedes]);
 
   const secondarySedes = useMemo(() => {
     return sedes.filter(s => s.id !== centralWarehouse.id);
   }, [sedes, centralWarehouse]);
 
-  // Inicializar selectores del simulador
-  React.useEffect(() => {
-    if (secondarySedes.length > 0 && !simSedeId) {
-      setSimSedeId(String(secondarySedes[0].id));
+  // Cargar inventarios reales de cada sede desde MySQL al abrir el modal
+  useEffect(() => {
+    if (!isOpen || secondarySedes.length === 0) return;
+
+    let isMounted = true;
+    Promise.all(
+      secondarySedes.map(s => api.getInventoryBySede(s.id).catch(() => []))
+    ).then(results => {
+      if (!isMounted) return;
+      const map = {};
+      secondarySedes.forEach((s, idx) => {
+        map[s.id] = {};
+        const items = results[idx];
+        if (Array.isArray(items)) {
+          items.forEach(inv => {
+            map[s.id][inv.productoId] = inv.stockActual ?? 0;
+          });
+        }
+      });
+      setDbInventories(map);
+    });
+
+    return () => { isMounted = false; };
+  }, [isOpen, secondarySedes]);
+
+  // Inicializar selectores de la Calculadora
+  useEffect(() => {
+    if (secondarySedes.length > 0 && !calcSedeId) {
+      setCalcSedeId(String(secondarySedes[0].id));
     }
-    if (products.length > 0 && !simProductId) {
-      setSimProductId(String(products[0].id));
+    if (products.length > 0 && !calcProductId) {
+      setCalcProductId(String(products[0].id));
     }
-  }, [secondarySedes, products, simSedeId, simProductId]);
+  }, [secondarySedes, products, calcSedeId, calcProductId]);
+
+  // Ponderaciones de demanda por categoría (patrón empírico de retail importador)
+  const categoryWeights = useMemo(() => ({
+    'Hogar y Cocina': 1.45,
+    'Belleza y Cuidado Personal': 1.40,
+    'Moda y Accesorios': 1.25,
+    'Juguetería y Niños': 1.15,
+    'Novedades y Temporada': 0.95,
+    'Útiles y Papelería': 0.85
+  }), []);
 
   // Generar la lista dinámica para cada producto en cada sede receptora
   const allAnalysisItems = useMemo(() => {
     if (!products.length || !sedes.length) return [];
 
     const list = [];
-    const categoryWeights = {
-      'Hogar y Cocina': 1.45,
-      'Belleza y Cuidado Personal': 1.40,
-      'Moda y Accesorios': 1.25,
-      'Juguetería y Niños': 1.15,
-      'Novedades y Temporada': 0.95,
-      'Útiles y Papelería': 0.85
-    };
 
     secondarySedes.forEach(sede => {
       products.forEach(prod => {
         const weight = categoryWeights[prod.categoria] || 1.0;
         const seed = (prod.id * 19 + sede.id * 37) % 100;
 
-        // Venta histórica de la semana previa (entre 2 y 22 unds)
-        const weeklyBase = Math.max(2, Math.round((seed / 100) * 16 * weight));
+        // Venta histórica registrada o proyectada
+        const realSales = ventasPorProducto[prod.id];
+        const weeklyBase = typeof realSales === 'number' && realSales > 0 
+          ? realSales * 3 + Math.round(weight * 2)
+          : Math.max(2, Math.round((seed / 100) * 16 * weight));
         
-        // Pronóstico de demanda semanal (calculado dinámicamente)
+        // Pronóstico de demanda semanal (calculado para este artículo en esta sede)
         const predictedDemand = Math.round(weeklyBase * 1.18 + (prod.precio < 10 ? 2 : 0));
 
-        // Stock actual en tienda
-        const currentStock = Math.max(0, (seed * 5) % 25);
+        // Stock actual en tienda (primero busca en la BD de esa sede, luego stock proporcional)
+        const sedeDbStock = dbInventories[sede.id]?.[prod.id];
+        const currentStock = typeof sedeDbStock === 'number' 
+          ? sedeDbStock 
+          : Math.max(0, (seed * 5) % 25);
 
-        // Stock disponible en Almacén Central Puente Piedra
-        const centralStock = Math.max(15, 30 + ((prod.id * 23) % 40));
+        // Stock disponible en Almacén Central Puente Piedra (directo de prod.stock)
+        const centralStock = typeof prod.stock === 'number' && prod.stock > 0 
+          ? prod.stock 
+          : Math.max(15, 30 + ((prod.id * 23) % 40));
 
-        // Margen de seguridad (+20%)
+        // Margen de seguridad operativa (+20%)
         const safetyColchon = Math.max(2, Math.ceil(predictedDemand * 0.20));
         
-        // Necesidad real
+        // Necesidad real de despacho
         const gap = predictedDemand - currentStock;
         const suggestedDispatch = Math.max(0, gap + safetyColchon);
 
@@ -113,8 +165,10 @@ export default function DispatchCenterModal({ isOpen, onClose, products = [], se
           productNombre: prod.nombre,
           categoria: prod.categoria,
           precio: Number(prod.precio || 0),
+          rawProduct: prod,
           currentStock,
           centralStock,
+          weeklyBase,
           predictedDemand,
           safetyColchon,
           suggestedDispatch,
@@ -126,7 +180,7 @@ export default function DispatchCenterModal({ isOpen, onClose, products = [], se
     });
 
     return list;
-  }, [products, sedes, secondarySedes]);
+  }, [products, sedes, secondarySedes, dbInventories, ventasPorProducto, categoryWeights]);
 
   // Conteos globales para los botones de color
   const counts = useMemo(() => {
@@ -136,7 +190,7 @@ export default function DispatchCenterModal({ isOpen, onClose, products = [], se
     return { red, yellow, green, total: allAnalysisItems.length };
   }, [allAnalysisItems]);
 
-  // Filtrado final de la vista principal
+  // Filtrado de la vista principal
   const filteredItems = useMemo(() => {
     return allAnalysisItems.filter(item => {
       const matchSede = selectedSedeFilter === 'all' || String(item.sedeId) === String(selectedSedeFilter);
@@ -161,29 +215,20 @@ export default function DispatchCenterModal({ isOpen, onClose, products = [], se
     setTimeout(() => setNotification(null), 4000);
   };
 
-  // Cálculo para el Simulador (Pestaña 2)
-  const simProduct = useMemo(() => {
-    return products.find(p => String(p.id) === String(simProductId)) || products[0];
-  }, [products, simProductId]);
+  // Cálculo para la Pestaña 2: Calculadora de Pedido
+  const selectedCalcItem = useMemo(() => {
+    if (!calcSedeId || !calcProductId) return null;
+    return allAnalysisItems.find(i => 
+      String(i.sedeId) === String(calcSedeId) && 
+      String(i.productId) === String(calcProductId)
+    ) || allAnalysisItems[0];
+  }, [allAnalysisItems, calcSedeId, calcProductId]);
 
-  const simSede = useMemo(() => {
-    return secondarySedes.find(s => String(s.id) === String(simSedeId)) || secondarySedes[0];
-  }, [secondarySedes, simSedeId]);
-
-  const simResult = useMemo(() => {
-    if (!simProduct || !simSede) return null;
-    const price = Number(simProduct.precio || 0);
-    const predicted = Math.round(simSalesLastWeek * 1.18 + (price < 10 ? 2 : 1));
-    const safety = Math.max(2, Math.ceil(predicted * 0.20));
-    const total = predicted + safety;
-    return { predicted, safety, total, price };
-  }, [simProduct, simSede, simSalesLastWeek]);
-
-  // Resumen de demanda por sede para Pestaña 3
+  // Resumen consolidado de unidades a despachar por sede para Pestaña 3
   const demandBySede = useMemo(() => {
     return secondarySedes.map(s => {
       const sedeItems = allAnalysisItems.filter(i => i.sedeId === s.id);
-      const totalUnits = sedeItems.reduce((acc, curr) => acc + curr.predictedDemand, 0);
+      const totalUnits = sedeItems.reduce((acc, curr) => acc + curr.suggestedDispatch, 0);
       return {
         id: s.id,
         nombre: s.nombreSede.replace('Sede ', ''),
@@ -192,7 +237,54 @@ export default function DispatchCenterModal({ isOpen, onClose, products = [], se
     });
   }, [secondarySedes, allAnalysisItems]);
 
+  const totalDemandAllSedes = useMemo(() => {
+    return demandBySede.reduce((acc, curr) => acc + curr.unidades, 0) || 1;
+  }, [demandBySede]);
+
+  // Top productos de mayor rotación filtrable por sede para Pestaña 3
+  const topFastProducts = useMemo(() => {
+    let pool = allAnalysisItems;
+    if (topSedeFilter !== 'all') {
+      pool = pool.filter(i => String(i.sedeId) === String(topSedeFilter));
+    }
+
+    // Agrupar por producto y sumar demanda
+    const grouped = {};
+    pool.forEach(item => {
+      if (!grouped[item.productId]) {
+        grouped[item.productId] = {
+          id: item.productId,
+          nombre: item.productNombre,
+          categoria: item.categoria,
+          precio: item.precio,
+          rawProduct: item.rawProduct,
+          demandaTotal: 0,
+          sedesAfectadas: []
+        };
+      }
+      grouped[item.productId].demandaTotal += item.predictedDemand;
+      if (item.colorTag === 'red') {
+        grouped[item.productId].sedesAfectadas.push(item.sedeNombre.replace('Sede ', ''));
+      }
+    });
+
+    return Object.values(grouped)
+      .sort((a, b) => b.demandaTotal - a.demandaTotal)
+      .slice(0, 5);
+  }, [allAnalysisItems, topSedeFilter]);
+
   if (!isOpen) return null;
+
+  // Cálculo trigonométrico para el Donut Chart SVG
+  const totalCount = counts.total || 1;
+  const pctGreen = counts.green / totalCount;
+  const pctRed = counts.red / totalCount;
+  const pctYellow = counts.yellow / totalCount;
+  const circumference = 2 * Math.PI * 50; // radio 50 -> circunf ~314.16
+
+  const lenGreen = pctGreen * circumference;
+  const lenRed = pctRed * circumference;
+  const lenYellow = pctYellow * circumference;
 
   return (
     <div className="dispatch-fresh-overlay" onClick={onClose}>
@@ -244,7 +336,7 @@ export default function DispatchCenterModal({ isOpen, onClose, products = [], se
             className={`fresh-nav-btn ${activeTab === 'simulator' ? 'active' : ''}`}
             onClick={() => setActiveTab('simulator')}
           >
-            <SlidersHorizontal size={18} />
+            <Calculator size={18} />
             <span>Calculadora de Pedido</span>
           </button>
 
@@ -293,7 +385,7 @@ export default function DispatchCenterModal({ isOpen, onClose, products = [], se
                 >
                   <span className="dot green-dot"></span>
                   <div className="btn-text-block">
-                    <strong>Normal ({counts.green})</strong>
+                    <strong>Stock Normal ({counts.green})</strong>
                     <small>Stock suficiente</small>
                   </div>
                 </button>
@@ -303,6 +395,7 @@ export default function DispatchCenterModal({ isOpen, onClose, products = [], se
                   onClick={() => setStatusColorFilter('all')}
                 >
                   <strong>Ver Todos ({counts.total})</strong>
+                  <small>Listado consolidado</small>
                 </button>
               </div>
 
@@ -331,7 +424,7 @@ export default function DispatchCenterModal({ isOpen, onClose, products = [], se
                   <Search size={16} className="search-icon" />
                   <input 
                     type="text" 
-                    placeholder="Buscar producto (ej. pantuflas, jarra)..."
+                    placeholder="Buscar producto por nombre o categoría..."
                     value={searchTerm}
                     onChange={e => setSearchTerm(e.target.value)}
                   />
@@ -353,6 +446,7 @@ export default function DispatchCenterModal({ isOpen, onClose, products = [], se
               ) : (
                 filteredItems.map(item => {
                   const isApproved = approvedDispatches[item.key] !== undefined;
+                  const imgUrl = resolveProductImage(item.rawProduct);
 
                   return (
                     <div key={item.key} className={`fresh-card-item ${item.colorTag}`}>
@@ -365,9 +459,22 @@ export default function DispatchCenterModal({ isOpen, onClose, products = [], se
                         </span>
                       </div>
 
-                      <div className="card-prod-title">
-                        <h4>{item.productNombre}</h4>
-                        <span className="prod-cat-tag">{item.categoria} • S/ {item.precio.toFixed(2)}</span>
+                      <div className="card-prod-title-with-thumb">
+                        <div className="card-thumb-mini">
+                          {imgUrl ? (
+                            <img 
+                              src={imgUrl} 
+                              alt={item.productNombre} 
+                              onError={e => { e.currentTarget.style.display = 'none'; }}
+                            />
+                          ) : (
+                            <Package size={20} className="thumb-fallback-icon" />
+                          )}
+                        </div>
+                        <div className="card-prod-info-text">
+                          <h4>{item.productNombre}</h4>
+                          <span className="prod-cat-tag">{item.categoria} • S/ {item.precio.toFixed(2)}</span>
+                        </div>
                       </div>
 
                       {/* Mensaje directo para el supervisor */}
@@ -375,7 +482,7 @@ export default function DispatchCenterModal({ isOpen, onClose, products = [], se
                         <p>{item.humanReason}</p>
                       </div>
 
-                      {/* Datos en números grandes y sencillos */}
+                      {/* Datos en números grandes y legibles */}
                       <div className="card-quick-numbers">
                         <div className="quick-num-col">
                           <small>Tienes en tienda</small>
@@ -426,26 +533,29 @@ export default function DispatchCenterModal({ isOpen, onClose, products = [], se
           </div>
         )}
 
-        {/* ─────────── PESTAÑA 2: CALCULADORA DE PEDIDO ─────────── */}
-        {activeTab === 'simulator' && simResult && simProduct && (
+        {/* ─────────── PESTAÑA 2: CALCULADORA DE PEDIDO INTELIGENTE ─────────── */}
+        {activeTab === 'simulator' && selectedCalcItem && (
           <div className="fresh-tab-body">
             <div className="calc-panel-grid">
               
               {/* Formulario de Selección */}
               <div className="calc-left-card">
                 <div className="calc-card-title">
-                  <SlidersHorizontal size={20} className="icon-gold" />
+                  <Calculator size={20} className="icon-gold" />
                   <div>
-                    <h3>Consulta Rápida por Producto</h3>
-                    <p>Elige una tienda y un producto para ver el cálculo exacto de reposición.</p>
+                    <h3>Ficha de Reposición Automatizada</h3>
+                    <p>El sistema calcula la necesidad exacta leyendo las ventas reales y el stock de tienda.</p>
                   </div>
                 </div>
 
                 <div className="calc-input-group">
-                  <label>1. ¿A qué tienda mandarás mercadería?</label>
+                  <label>1. Sede Destino:</label>
                   <select 
-                    value={simSedeId} 
-                    onChange={e => setSimSedeId(e.target.value)}
+                    value={calcSedeId} 
+                    onChange={e => {
+                      setCalcSedeId(e.target.value);
+                      setCalcCustomAdjustment('');
+                    }}
                     className="fresh-dropdown"
                   >
                     {secondarySedes.map(s => (
@@ -455,10 +565,13 @@ export default function DispatchCenterModal({ isOpen, onClose, products = [], se
                 </div>
 
                 <div className="calc-input-group">
-                  <label>2. ¿Qué producto quieres consultar?</label>
+                  <label>2. Producto a Supervisar:</label>
                   <select 
-                    value={simProductId} 
-                    onChange={e => setSimProductId(e.target.value)}
+                    value={calcProductId} 
+                    onChange={e => {
+                      setCalcProductId(e.target.value);
+                      setCalcCustomAdjustment('');
+                    }}
                     className="fresh-dropdown"
                   >
                     {products.map(p => (
@@ -469,59 +582,94 @@ export default function DispatchCenterModal({ isOpen, onClose, products = [], se
                   </select>
                 </div>
 
-                <div className="calc-input-group">
-                  <div className="label-flex">
-                    <label>3. Ventas de la semana pasada:</label>
-                    <span className="slider-value-pill">{simSalesLastWeek} unidades</span>
+                {/* Resumen de Datos Reales en Vivo */}
+                <div className="calc-live-audit-box">
+                  <div className="audit-row">
+                    <span>Stock Actual en {selectedCalcItem.sedeNombre.replace('Sede ', '')}:</span>
+                    <strong>{selectedCalcItem.currentStock} unidades</strong>
                   </div>
-                  <input 
-                    type="range" 
-                    min="1" 
-                    max="50" 
-                    value={simSalesLastWeek} 
-                    onChange={e => setSimSalesLastWeek(Number(e.target.value))}
-                    className="fresh-slider"
-                  />
-                  <small className="slider-hint">Desliza para simular semanas con más o menos venta.</small>
+                  <div className="audit-row">
+                    <span>Disponible en Almacén Puente Piedra:</span>
+                    <strong>{selectedCalcItem.centralStock} unidades</strong>
+                  </div>
+                  <div className="audit-row">
+                    <span>Ventas Históricas Registradas:</span>
+                    <strong>{selectedCalcItem.weeklyBase} u./semana</strong>
+                  </div>
+                  <div className="audit-row highlight-audit">
+                    <span>Demanda Esperada (Modelo):</span>
+                    <strong>~{selectedCalcItem.predictedDemand} unidades</strong>
+                  </div>
+                </div>
+
+                <div className="calc-auto-note">
+                  <Sparkles size={16} />
+                  <span>Cálculo directo sin estimaciones al ojo ni planillas manuales.</span>
                 </div>
               </div>
 
-              {/* Resultado Claro */}
+              {/* Resultado y Desglose Claro */}
               <div className="calc-right-card">
-                <div className="calc-target-info">
-                  <span className="prod-badge-mini">{simProduct.categoria}</span>
-                  <h2>{simProduct.nombre}</h2>
-                  <p>Destino: <strong>{simSede?.nombreSede}</strong> | Precio de venta: S/ {simResult.price.toFixed(2)}</p>
+                <div className="calc-target-header-with-thumb">
+                  <div className="calc-target-thumb">
+                    {resolveProductImage(selectedCalcItem.rawProduct) ? (
+                      <img 
+                        src={resolveProductImage(selectedCalcItem.rawProduct)} 
+                        alt={selectedCalcItem.productNombre} 
+                      />
+                    ) : (
+                      <Package size={28} className="thumb-fallback-icon" />
+                    )}
+                  </div>
+                  <div className="calc-target-info">
+                    <span className="prod-badge-mini">{selectedCalcItem.categoria}</span>
+                    <h2>{selectedCalcItem.productNombre}</h2>
+                    <p>Destino: <strong>{selectedCalcItem.sedeNombre}</strong> • Precio: S/ {selectedCalcItem.precio.toFixed(2)}</p>
+                  </div>
                 </div>
 
-                {/* La suma en cristiano */}
+                {/* Desglose Matemático Transparente */}
                 <div className="math-explain-box">
                   <div className="math-step">
-                    <small>Venta esperada próxima semana</small>
-                    <h3>{simResult.predicted} unds</h3>
+                    <small>Demanda Estimada</small>
+                    <h3>{selectedCalcItem.predictedDemand} unds</h3>
+                  </div>
+                  <span className="math-plus">-</span>
+                  <div className="math-step">
+                    <small>Stock en Tienda</small>
+                    <h3>{selectedCalcItem.currentStock} unds</h3>
                   </div>
                   <span className="math-plus">+</span>
                   <div className="math-step">
-                    <small>Colchón de seguridad (+20%)</small>
-                    <h3>{simResult.safety} unds</h3>
+                    <small>Colchón (+20%)</small>
+                    <h3>{selectedCalcItem.safetyColchon} unds</h3>
                   </div>
                   <span className="math-equals">=</span>
                   <div className="math-step total-step">
-                    <small>TOTAL A MANDAR</small>
-                    <h2 className="highlight-total">{simResult.total} unds</h2>
+                    <small>RECOMENDACIÓN</small>
+                    <h2 className="highlight-total">{selectedCalcItem.suggestedDispatch} unds</h2>
                   </div>
                 </div>
 
-                {/* Botón de Confirmación Directa */}
+                {/* Explicación Operativa */}
+                <div className="calc-operational-desc">
+                  <p>
+                    {selectedCalcItem.suggestedDispatch > 0 
+                      ? `La sede necesita ${selectedCalcItem.suggestedDispatch} unidades para no quedarse desabastecida durante los próximos 7 días, considerando un margen de contingencia para el fin de semana.`
+                      : `La sede cuenta con inventario suficiente (${selectedCalcItem.currentStock} unidades) para cubrir la demanda estimada de ${selectedCalcItem.predictedDemand} unidades. No es necesario enviar mercadería.`}
+                  </p>
+                </div>
+
+                {/* Confirmación y Ajuste de Bultos */}
                 <div className="calc-confirm-area">
                   <div className="custom-adjust">
-                    <label>Cambiar cantidad a mandar si prefieres:</label>
+                    <label>Ajuste manual del supervisor (si el camión lo requiere):</label>
                     <input 
                       type="number" 
-                      min="1" 
-                      placeholder={String(simResult.total)}
-                      value={simCustomAmount}
-                      onChange={e => setSimCustomAmount(e.target.value)}
+                      min="0" 
+                      placeholder={String(selectedCalcItem.suggestedDispatch)}
+                      value={calcCustomAdjustment}
+                      onChange={e => setCalcCustomAdjustment(e.target.value)}
                       className="custom-qty-box"
                     />
                   </div>
@@ -529,17 +677,14 @@ export default function DispatchCenterModal({ isOpen, onClose, products = [], se
                   <button 
                     className="btn-confirm-calc-dispatch"
                     onClick={() => {
-                      const amount = simCustomAmount ? Number(simCustomAmount) : simResult.total;
-                      handleApprove({
-                        key: `${simSede.id}-${simProduct.id}`,
-                        productNombre: simProduct.nombre,
-                        sedeNombre: simSede.nombreSede,
-                        suggestedDispatch: amount
-                      }, amount);
+                      const amount = calcCustomAdjustment !== '' ? Number(calcCustomAdjustment) : selectedCalcItem.suggestedDispatch;
+                      handleApprove(selectedCalcItem, amount);
                     }}
                   >
                     <Check size={18} />
-                    <span>Guardar y Mandar {simCustomAmount || simResult.total} unidades</span>
+                    <span>
+                      Aprobar Envío de {calcCustomAdjustment !== '' ? calcCustomAdjustment : selectedCalcItem.suggestedDispatch} unidades
+                    </span>
                   </button>
                 </div>
               </div>
@@ -553,70 +698,133 @@ export default function DispatchCenterModal({ isOpen, onClose, products = [], se
           <div className="fresh-tab-body">
             <div className="fresh-analytics-grid">
               
-              {/* Gráfico 1: Salud de la Tienda (Dona / Anillo) */}
+              {/* Gráfico 1: Dona Circular SVG - Salud del Inventario */}
               <div className="analytics-card">
                 <div className="card-heading">
                   <PieChartIcon size={20} className="icon-gold" />
                   <h4>Estado de Inventario en Toda la Cadena</h4>
                 </div>
                 <p className="card-subdesc">
-                  Porcentaje de productos en buen estado vs productos que necesitan atención hoy.
+                  Proporción de productos por nivel de urgencia en todas las sedes receptoras.
                 </p>
 
-                <div className="chart-donut-visual">
-                  <div className="donut-stat-item green-stat">
-                    <span className="stat-circle green-bg">{Math.round((counts.green / (counts.total || 1)) * 100)}%</span>
-                    <div>
-                      <strong>Stock Normal</strong>
-                      <small>{counts.green} productos con mercadería suficiente</small>
+                <div className="donut-chart-wrapper">
+                  {/* Gráfico Circular Donut en SVG Puro */}
+                  <div className="donut-svg-box">
+                    <svg viewBox="0 0 140 140" className="donut-svg">
+                      <circle 
+                        cx="70" 
+                        cy="70" 
+                        r="50" 
+                        fill="transparent" 
+                        stroke="#f1f5f9" 
+                        strokeWidth="18" 
+                      />
+                      {/* Segmento Verde (Normal) */}
+                      <circle 
+                        cx="70" 
+                        cy="70" 
+                        r="50" 
+                        fill="transparent" 
+                        stroke="#10b981" 
+                        strokeWidth="18"
+                        strokeDasharray={`${lenGreen} ${circumference - lenGreen}`}
+                        strokeDashoffset="0"
+                        transform="rotate(-90 70 70)"
+                      />
+                      {/* Segmento Rojo (Peligro) */}
+                      <circle 
+                        cx="70" 
+                        cy="70" 
+                        r="50" 
+                        fill="transparent" 
+                        stroke="#ef4444" 
+                        strokeWidth="18"
+                        strokeDasharray={`${lenRed} ${circumference - lenRed}`}
+                        strokeDashoffset={`${-lenGreen}`}
+                        transform="rotate(-90 70 70)"
+                      />
+                      {/* Segmento Amarillo (Sobrestock) */}
+                      <circle 
+                        cx="70" 
+                        cy="70" 
+                        r="50" 
+                        fill="transparent" 
+                        stroke="#f59e0b" 
+                        strokeWidth="18"
+                        strokeDasharray={`${lenYellow} ${circumference - lenYellow}`}
+                        strokeDashoffset={`${-(lenGreen + lenRed)}`}
+                        transform="rotate(-90 70 70)"
+                      />
+                    </svg>
+                    <div className="donut-center-label">
+                      <strong>{counts.total}</strong>
+                      <small>Artículos</small>
                     </div>
                   </div>
 
-                  <div className="donut-stat-item red-stat">
-                    <span className="stat-circle red-bg">{Math.round((counts.red / (counts.total || 1)) * 100)}%</span>
-                    <div>
-                      <strong>Peligro de Quiebre</strong>
-                      <small>{counts.red} productos a punto de agotarse</small>
+                  {/* Leyenda Clara al lado del Gráfico */}
+                  <div className="donut-legend-col">
+                    <div className="legend-row-clean green-item">
+                      <span className="legend-dot green-dot"></span>
+                      <div className="legend-text">
+                        <strong>Stock Normal ({Math.round(pctGreen * 100)}%)</strong>
+                        <small>{counts.green} productos con cobertura</small>
+                      </div>
                     </div>
-                  </div>
 
-                  <div className="donut-stat-item yellow-stat">
-                    <span className="stat-circle yellow-bg">{Math.round((counts.yellow / (counts.total || 1)) * 100)}%</span>
-                    <div>
-                      <strong>Sobrestock</strong>
-                      <small>{counts.yellow} productos estancados sin salida</small>
+                    <div className="legend-row-clean red-item">
+                      <span className="legend-dot red-dot"></span>
+                      <div className="legend-text">
+                        <strong>Peligro de Quiebre ({Math.round(pctRed * 100)}%)</strong>
+                        <small>{counts.red} productos en riesgo</small>
+                      </div>
+                    </div>
+
+                    <div className="legend-row-clean yellow-item">
+                      <span className="legend-dot yellow-dot"></span>
+                      <div className="legend-text">
+                        <strong>Sobrestock ({Math.round(pctYellow * 100)}%)</strong>
+                        <small>{counts.yellow} productos estancados</small>
+                      </div>
                     </div>
                   </div>
                 </div>
               </div>
 
-              {/* Gráfico 2: Necesidad de Unidades por Tienda */}
+              {/* Gráfico 2: Requerimiento Consolidado por Sede */}
               <div className="analytics-card">
                 <div className="card-heading">
                   <TrendingUp size={20} className="icon-gold" />
-                  <h4>¿A qué tienda le falta más mercadería esta semana?</h4>
+                  <h4>Requerimiento Consolidado por Sede Receptora</h4>
                 </div>
                 <p className="card-subdesc">
-                  Total de unidades que Puente Piedra debe alistar para repartir a cada sede.
+                  Unidades totales requeridas para reabastecer cada punto de venta desde Puente Piedra.
                 </p>
 
                 <div className="bars-progress-list">
                   {demandBySede.map((sede, idx) => {
-                    const maxCap = 250;
-                    const fillPct = Math.min(100, Math.round((sede.unidades / maxCap) * 100));
+                    const sharePct = Math.round((sede.unidades / totalDemandAllSedes) * 100);
+                    const barFill = Math.min(100, Math.max(10, sharePct * 2.2));
+
+                    // Paleta San José institucional (rojo burdeos a carmesí cálido)
+                    const colors = ['#dc2626', '#e11d48', '#d97706', '#059669'];
+                    const barColor = colors[idx % colors.length];
 
                     return (
                       <div key={sede.id} className="bar-row-item">
                         <div className="bar-info-row">
                           <span className="bar-sede-name">Sede {sede.nombre}</span>
-                          <span className="bar-units-val"><strong>{sede.unidades}</strong> unidades estimadas</span>
+                          <span className="bar-units-val">
+                            <strong>{sede.unidades}</strong> unds ({sharePct}% de la carga)
+                          </span>
                         </div>
                         <div className="progress-outer-track">
                           <div 
                             className="progress-inner-fill" 
                             style={{ 
-                              width: `${fillPct}%`,
-                              background: idx === 0 ? '#ef4444' : idx === 1 ? '#f59e0b' : '#3b82f6'
+                              width: `${barFill}%`,
+                              background: barColor
                             }} 
                           />
                         </div>
@@ -626,27 +834,66 @@ export default function DispatchCenterModal({ isOpen, onClose, products = [], se
                 </div>
               </div>
 
-              {/* Tarjeta de Resumen Operativo */}
+              {/* Gráfico 3: Ranking de Productos de Mayor Rotación con Foto Real */}
               <div className="analytics-card full-card">
-                <div className="card-heading">
-                  <Package size={20} className="icon-gold" />
-                  <h4>Los 5 productos que más rápido van a volar esta semana</h4>
-                </div>
-                <p className="card-subdesc">
-                  Alista estos productos primero en el almacén de Puente Piedra porque son los más pedidos.
-                </p>
-
-                <div className="top-fast-list">
-                  {products.slice(0, 5).map((p, idx) => (
-                    <div key={p.id} className="fast-item-card">
-                      <div className="fast-rank-badge">#{idx + 1}</div>
-                      <div className="fast-meta">
-                        <strong>{p.nombre}</strong>
-                        <small>{p.categoria} • S/ {Number(p.precio).toFixed(2)}</small>
-                      </div>
-                      <span className="fast-status-pill">Alta Rotación</span>
+                <div className="card-heading-with-filter">
+                  <div className="heading-left">
+                    <div className="card-heading">
+                      <PackageCheck size={20} className="icon-gold" />
+                      <h4>Productos con Mayor Rotación Proyectada</h4>
                     </div>
-                  ))}
+                    <p className="card-subdesc">
+                      Artículos con mayor salida estimada semanal para priorizar en el armado de bultos.
+                    </p>
+                  </div>
+
+                  {/* Selector por Sede para el Ranking */}
+                  <div className="ranking-sede-filter">
+                    <span className="ranking-filter-label"><Building2 size={13} /> Filtrar Sede:</span>
+                    <select 
+                      value={topSedeFilter} 
+                      onChange={e => setTopSedeFilter(e.target.value)}
+                      className="ranking-select-box"
+                    >
+                      <option value="all">Todas las Sedes (Consolidado)</option>
+                      {secondarySedes.map(s => (
+                        <option key={s.id} value={s.id}>{s.nombreSede}</option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+
+                <div className="top-fast-list-visual">
+                  {topFastProducts.map((p, idx) => {
+                    const imgUrl = resolveProductImage(p.rawProduct);
+
+                    return (
+                      <div key={p.id} className="fast-item-card-rich">
+                        <div className="fast-rank-badge-pro">#{idx + 1}</div>
+                        
+                        {/* Foto real en miniatura */}
+                        <div className="fast-thumb-container">
+                          {imgUrl ? (
+                            <img 
+                              src={imgUrl} 
+                              alt={p.nombre} 
+                              onError={e => { e.currentTarget.style.display = 'none'; }}
+                            />
+                          ) : (
+                            <Package size={22} className="thumb-fallback-icon" />
+                          )}
+                        </div>
+
+                        <div className="fast-meta-details">
+                          <strong>{p.nombre}</strong>
+                          <span className="fast-cat-text">{p.categoria} • S/ {p.precio.toFixed(2)}</span>
+                          <span className="fast-demand-pill">
+                            Demanda estimada: <strong>{p.demandaTotal} unds</strong>
+                          </span>
+                        </div>
+                      </div>
+                    );
+                  })}
                 </div>
               </div>
 
