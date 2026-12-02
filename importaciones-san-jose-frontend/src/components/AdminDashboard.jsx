@@ -1619,9 +1619,9 @@ export default function AdminDashboard({ products, onRefreshProducts, sedes, onC
                 <button type="button" className="btn-secondary-link" onClick={() => setIsModalOpen(false)}>
                   Cancelar
                 </button>
-                <button type="submit" className="primary-action-btn" disabled={loading}>
+                <button type="submit" className="primary-action-btn" disabled={loading || uploadingImage}>
                   <Save size={18} />
-                  <span>{loading ? 'Guardando...' : editingProduct ? 'Actualizar Producto' : 'Guardar Producto en Catálogo'}</span>
+                  <span>{uploadingImage ? 'Subiendo foto...' : loading ? 'Guardando...' : editingProduct ? 'Actualizar Producto' : 'Guardar Producto en Catálogo'}</span>
                 </button>
               </div>
             </form>

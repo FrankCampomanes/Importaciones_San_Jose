@@ -1,5 +1,12 @@
 const API_BASE = import.meta.env.VITE_API_BASE || 'http://localhost:8089/api';
 
+function notifyIfAuthExpired(res) {
+  if (res && res.status === 401 && typeof window !== 'undefined') {
+    window.dispatchEvent(new Event('sj-auth-expired'));
+    throw new Error('Tu sesión expiró (token inválido). Por favor vuelve a iniciar sesión.');
+  }
+}
+
 // Helper para garantizar lectura autorizada de inventario en tiempo real
 let _cachedCatalogToken = null;
 async function getCatalogAuthToken() {
@@ -54,6 +61,7 @@ export const api = {
       body: JSON.stringify(product)
     });
     if (!res.ok) {
+      notifyIfAuthExpired(res);
       const err = await res.json().catch(() => ({}));
       const detailsMsg = err.details ? ' -> ' + Object.entries(err.details).map(([k, v]) => `${k}: ${v}`).join('; ') : '';
       throw new Error((err.message || 'Error al registrar producto') + detailsMsg);
@@ -62,15 +70,17 @@ export const api = {
   },
 
   async updateProduct(id, product, token) {
+    const activeToken = token || (typeof localStorage !== 'undefined' ? localStorage.getItem('sj_token') : null);
     const res = await fetch(`${API_BASE}/products/${id}`, {
       method: 'PUT',
       headers: {
         'Content-Type': 'application/json',
-        Authorization: `Bearer ${token}`
+        Authorization: `Bearer ${activeToken}`
       },
       body: JSON.stringify(product)
     });
     if (!res.ok) {
+      notifyIfAuthExpired(res);
       const err = await res.json().catch(() => ({}));
       const detailsMsg = err.details ? ' -> ' + Object.entries(err.details).map(([k, v]) => `${k}: ${v}`).join('; ') : '';
       throw new Error((err.message || 'Error al actualizar producto') + detailsMsg);
@@ -79,11 +89,15 @@ export const api = {
   },
 
   async deleteProduct(id, token) {
+    const activeToken = token || (typeof localStorage !== 'undefined' ? localStorage.getItem('sj_token') : null);
     const res = await fetch(`${API_BASE}/products/${id}`, {
       method: 'DELETE',
-      headers: { Authorization: `Bearer ${token}` }
+      headers: { Authorization: `Bearer ${activeToken}` }
     });
-    if (!res.ok) throw new Error('Error al eliminar producto');
+    if (!res.ok) {
+      notifyIfAuthExpired(res);
+      throw new Error('Error al eliminar producto');
+    }
     return true;
   },
 
@@ -132,6 +146,7 @@ export const api = {
     }
 
     if (!res.ok) {
+      notifyIfAuthExpired(res);
       const err = await res.json().catch(() => ({}));
       throw new Error(err.message || 'Error actualizando stock');
     }
@@ -428,6 +443,7 @@ export const api = {
       
       const res = await fetch('https://api.imgur.com/3/image', {
         method: 'POST',
+        referrerPolicy: 'no-referrer',
         headers: {
           Authorization: 'Client-ID 546c25a59c58ad7'
         },

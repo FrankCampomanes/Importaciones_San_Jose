@@ -51,7 +51,7 @@ const CATEGORIAS = [
 ];
 
 export default function App() {
-  const { user, isAdmin } = useAuth();
+  const { user, isAdmin, sessionExpiredNotice } = useAuth();
   const { isCartOpen } = useCart();
   const [products, setProducts] = useState([]);
   const [sedes, setSedes] = useState([]);
@@ -115,12 +115,17 @@ export default function App() {
     }
   }, [selectedSede, inventoryVersion]);
 
-  // Redirección de seguridad: Si el usuario no es Admin y está en la vista admin, volver a home
+  // Redirección de seguridad: Si el usuario no es Admin o su sesión expiró y estaba en admin
   useEffect(() => {
-    if (user && user.rol !== 'Admin' && currentView === 'admin') {
+    if (sessionExpiredNotice) {
+      if (currentView === 'admin') {
+        setCurrentView('home');
+      }
+      setIsAuthOpen(true);
+    } else if (user && user.rol !== 'Admin' && currentView === 'admin') {
       setCurrentView('home');
     }
-  }, [user, currentView]);
+  }, [user, currentView, sessionExpiredNotice]);
 
   const loadInitialData = async () => {
     setLoading(true);

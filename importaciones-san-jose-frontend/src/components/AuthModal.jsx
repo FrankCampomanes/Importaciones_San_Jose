@@ -5,7 +5,7 @@ import { api } from '../services/api';
 import TermsModal from './TermsModal';
 
 export default function AuthModal({ isOpen, onClose }) {
-  const { login } = useAuth();
+  const { login, sessionExpiredNotice, clearSessionExpiredNotice } = useAuth();
   const [isRegister, setIsRegister] = useState(false);
   const [correo, setCorreo] = useState('cliente@gmail.com');
   const [password, setPassword] = useState('admin123');
@@ -74,10 +74,17 @@ export default function AuthModal({ isOpen, onClose }) {
         <div className="modal-content glass-panel" onClick={(e) => e.stopPropagation()}>
           <div className="modal-header">
             <h3>{isRegister ? 'Crear Nueva Cuenta' : 'Iniciar Sesión'}</h3>
-            <button className="modal-close-btn" onClick={onClose}>
+            <button className="modal-close-btn" onClick={() => { clearSessionExpiredNotice(); onClose(); }}>
               <X size={20} />
             </button>
           </div>
+
+          {sessionExpiredNotice && !error && (
+            <div className="alert-error" style={{ background: '#FEF3C7', color: '#92400E', borderColor: '#F59E0B' }}>
+              <AlertCircle size={16} />
+              <span>Tu sesión expiró por seguridad (24h). Inicia sesión nuevamente para continuar.</span>
+            </div>
+          )}
 
           {error && (
             <div className="alert-error">
