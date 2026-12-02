@@ -96,15 +96,17 @@ export default function DispatchCenterModal({
     return () => { isMounted = false; };
   }, [isOpen, sedes]);
 
+  const activeProducts = useMemo(() => products.filter(p => p.activo !== false), [products]);
+
   // Inicializar selectores de la Calculadora
   useEffect(() => {
     if (secondarySedes.length > 0 && !calcSedeId) {
       setCalcSedeId(String(secondarySedes[0].id));
     }
-    if (products.length > 0 && !calcProductId) {
-      setCalcProductId(String(products[0].id));
+    if (activeProducts.length > 0 && !calcProductId) {
+      setCalcProductId(String(activeProducts[0].id));
     }
-  }, [secondarySedes, products, calcSedeId, calcProductId]);
+  }, [secondarySedes, activeProducts, calcSedeId, calcProductId]);
 
   // Ponderaciones de demanda por categoría (patrón empírico de retail importador)
   const categoryWeights = useMemo(() => ({
@@ -116,14 +118,14 @@ export default function DispatchCenterModal({
     'Útiles y Papelería': 0.85
   }), []);
 
-  // Generar la lista dinámica para cada producto en cada sede receptora
+  // Generar la lista dinámica para cada producto activo en cada sede receptora
   const allAnalysisItems = useMemo(() => {
-    if (!products.length || !sedes.length) return [];
+    if (!activeProducts.length || !sedes.length) return [];
 
     const list = [];
 
     secondarySedes.forEach(sede => {
-      products.forEach(prod => {
+      activeProducts.forEach(prod => {
         const weight = categoryWeights[prod.categoria] || 1.0;
         const seed = (prod.id * 19 + sede.id * 37) % 100;
 
@@ -136,11 +138,12 @@ export default function DispatchCenterModal({
         // Pronóstico de demanda semanal (calculado para este artículo en esta sede)
         const predictedDemand = Math.round(weeklyBase * 1.18 + (prod.precio < 10 ? 2 : 0));
 
-        // Stock actual en tienda (primero busca en la BD de esa sede, luego stock consistente)
+        // Stock actual en tienda (directo de la BD de esa sede)
+        const sedeInvLoaded = dbInventories[sede.id] !== undefined;
         const sedeDbStock = dbInventories[sede.id]?.[prod.id];
         const currentStock = typeof sedeDbStock === 'number' 
           ? sedeDbStock 
-          : Math.max(0, (seed * 5) % 25);
+          : (sedeInvLoaded ? 0 : Math.max(0, (seed * 5) % 25));
 
         // Stock disponible en Almacén Central Puente Piedra (directo de Inventario_Sedes sede 1 en MySQL)
         const centralDbStock = dbInventories[centralWarehouse.id]?.[prod.id];
@@ -220,7 +223,7 @@ export default function DispatchCenterModal({
     });
 
     return list;
-  }, [products, sedes, secondarySedes, dbInventories, ventasPorProducto, categoryWeights]);
+  }, [activeProducts, sedes, secondarySedes, dbInventories, ventasPorProducto, categoryWeights]);
 
   // Conteos globales para los botones de color
   const counts = useMemo(() => {
@@ -396,7 +399,7 @@ export default function DispatchCenterModal({
   // Demanda proyectada por sede: Top-5 productos con mayor salida prevista
   // Una única lista clara por sede (sin contradicciones histórico vs predictivo)
   const sedeRankings = useMemo(() => {
-    if (!products.length) return [];
+    if (!activeProducts.length) return [];
 
     const buildProductData = (prod, sedeId) => {
       const weight = categoryWeights[prod.categoria] || 1.0;
@@ -422,11 +425,11 @@ export default function DispatchCenterModal({
     ];
 
     return allSedesForRanking.map((sede) => {
-      const productData = products.map(prod => buildProductData(prod, sede.id));
+      const productData = activeProducts.map(prod => buildProductData(prod, sede.id));
       const topPredicted = [...productData].sort((a, b) => b.predictedDemand - a.predictedDemand).slice(0, 5);
       return { ...sede, topPredicted, palette: getSedePalette(sede.nombre) };
     });
-  }, [products, centralWarehouse, secondarySedes, categoryWeights, ventasPorProducto]);
+  }, [activeProducts, centralWarehouse, secondarySedes, categoryWeights, ventasPorProducto]);
 
   if (!isOpen) return null;
 
@@ -781,7 +784,7 @@ export default function DispatchCenterModal({
                     }}
                     className="fresh-dropdown"
                   >
-                    {products.map(p => (
+                    {activeProducts.map(p => (
                       <option key={p.id} value={p.id}>
                         {p.nombre} (S/ {Number(p.precio).toFixed(2)}) — {p.categoria}
                       </option>

@@ -593,7 +593,7 @@ export default function AdminDashboard({ products, onRefreshProducts, sedes, onC
           onClick={() => setActiveTab('products')}
         >
           <Package size={17} />
-          <span>Catálogo de Productos ({products.length})</span>
+          <span>Catálogo de Productos ({products.filter(p => p.activo !== false).length})</span>
         </button>
         <button 
           className={`admin-tab-item ${activeTab === 'inventory' ? 'active' : ''}`}

@@ -178,8 +178,9 @@ export default function App() {
     .filter(p => (ventasPorProducto[p.id] || 0) > 0)
     .map(p => p.id);
 
-  // Filtrado de productos mediante el buscador ultra-potente y categoría
-  const searchedProducts = searchProducts(products, searchTerm);
+  // Filtrado de productos mediante el buscador ultra-potente y categoría (solo productos activos)
+  const activeProducts = products.filter(p => p.activo !== false);
+  const searchedProducts = searchProducts(activeProducts, searchTerm);
   const filteredProducts = searchedProducts.filter(p => {
     // Si hay una sede seleccionada, no mostrar productos con stock agotado (0) en esa sede
     if (selectedSede && typeof sedeInventory[p.id] === 'number' && sedeInventory[p.id] <= 0) {
