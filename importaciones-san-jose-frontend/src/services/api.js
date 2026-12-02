@@ -3,14 +3,13 @@ const API_BASE = import.meta.env.VITE_API_BASE || 'http://localhost:8089/api';
 // Helper para garantizar lectura autorizada de inventario en tiempo real
 let _cachedCatalogToken = null;
 async function getCatalogAuthToken() {
-  if (_cachedCatalogToken) return _cachedCatalogToken;
   if (typeof localStorage !== 'undefined') {
-    const saved = localStorage.getItem('token');
+    const saved = localStorage.getItem('sj_token') || localStorage.getItem('token');
     if (saved) {
-      _cachedCatalogToken = saved;
       return saved;
     }
   }
+  if (_cachedCatalogToken) return _cachedCatalogToken;
   try {
     const res = await fetch(`${API_BASE}/auth/login`, {
       method: 'POST',
@@ -104,7 +103,7 @@ export const api = {
 
   async updateInventoryStock(productId, sedeId, stock, token) {
     const numStock = parseInt(stock, 10) || 0;
-    const activeToken = token || (typeof localStorage !== 'undefined' ? localStorage.getItem('token') : null) || (await getCatalogAuthToken());
+    const activeToken = token || (typeof localStorage !== 'undefined' ? (localStorage.getItem('sj_token') || localStorage.getItem('token')) : null) || (await getCatalogAuthToken());
     
     // Primero intentar actualizar con PUT si el registro ya existe
     let res = await fetch(`${API_BASE}/inventory/product/${productId}/sede/${sedeId}`, {
@@ -451,21 +450,62 @@ export const api = {
   },
 
   async saveDispatchOrder(orderData, token) {
+    const activeToken = token || (typeof localStorage !== 'undefined' ? (localStorage.getItem('sj_token') || localStorage.getItem('token')) : null) || (await getCatalogAuthToken());
+    const qty = Number(orderData.cantidadEnviada);
+    if (!Number.isInteger(qty) || qty <= 0) {
+      throw new Error('La cantidad a despachar debe ser un número entero mayor a 0.');
+    }
+
+    const res = await fetch(`${API_BASE}/dispatch/orders`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        ...(activeToken ? { Authorization: `Bearer ${activeToken}` } : {})
+      },
+      body: JSON.stringify(orderData)
+    });
+
+    if (res.ok) {
+      return await res.json();
+    }
+
+    if (res.status === 400) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.message || 'Datos de despacho inválidos.');
+    }
+
+    // Respaldo directo al endpoint de inventario si el endpoint unificado aún está desplegando
+    const currentStock = Number(orderData.stockEnTienda) || 0;
+    const nuevoStock = currentStock + qty;
+    const invResult = await this.updateInventoryStock(
+      orderData.productoId,
+      orderData.sedeDestinoId,
+      nuevoStock,
+      activeToken
+    );
+    return {
+      id: `INV-${Date.now()}`,
+      status: 'APROBADO',
+      sedeDestinoId: orderData.sedeDestinoId,
+      productoId: orderData.productoId,
+      cantidadEnviada: qty,
+      stockAnterior: currentStock,
+      stockNuevo: invResult?.stockActual ?? nuevoStock,
+      mensaje: `Stock actualizado en base de datos (${currentStock} → ${invResult?.stockActual ?? nuevoStock} u.)`,
+      fecha_registro: new Date().toISOString()
+    };
+  },
+
+  async getDispatchOrders(token) {
     try {
-      const activeToken = token || (typeof localStorage !== 'undefined' ? localStorage.getItem('token') : null) || (await getCatalogAuthToken());
+      const activeToken = token || (typeof localStorage !== 'undefined' ? (localStorage.getItem('sj_token') || localStorage.getItem('token')) : null);
       const res = await fetch(`${API_BASE}/dispatch/orders`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          ...(activeToken ? { Authorization: `Bearer ${activeToken}` } : {})
-        },
-        body: JSON.stringify(orderData)
+        headers: activeToken ? { Authorization: `Bearer ${activeToken}` } : {}
       });
-      if (!res.ok) return null;
+      if (!res.ok) return [];
       return await res.json();
     } catch (e) {
-      console.warn('[Dispatch] Registro local activo:', e);
-      return null;
+      return [];
     }
   }
 };

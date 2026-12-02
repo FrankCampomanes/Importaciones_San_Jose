@@ -28,14 +28,17 @@ export default function DispatchCenterModal({
   onClose, 
   products = [], 
   sedes = [],
-  ventasPorProducto = {}
+  ventasPorProducto = {},
+  onDispatchSuccess
 }) {
   const [activeTab, setActiveTab] = useState('priorities'); // 'priorities' | 'simulator' | 'analytics'
   const [selectedSedeFilter, setSelectedSedeFilter] = useState('all');
   const [statusColorFilter, setStatusColorFilter] = useState('red'); // 'red' (por defecto urgente), 'yellow', 'green', 'all'
   const [searchTerm, setSearchTerm] = useState('');
   const [approvedDispatches, setApprovedDispatches] = useState({});
+  const [approvingKey, setApprovingKey] = useState(null);
   const [notification, setNotification] = useState(null);
+  const [dispatchHistory, setDispatchHistory] = useState([]);
 
   // Inventario en tiempo real cargado de la base de datos por sede
   const [dbInventories, setDbInventories] = useState({});
@@ -44,6 +47,9 @@ export default function DispatchCenterModal({
   const [calcSedeId, setCalcSedeId] = useState('');
   const [calcProductId, setCalcProductId] = useState('');
   const [calcCustomAdjustment, setCalcCustomAdjustment] = useState('');
+  const [calcValidationError, setCalcValidationError] = useState(null);
+  const [mlPrediction, setMlPrediction] = useState(null);
+  const [mlLoading, setMlLoading] = useState(false);
 
   // Estados interactivos de Gráficos (Pestaña 3)
   const [donutHover, setDonutHover] = useState(null); // 'green' | 'red' | 'yellow' | null
@@ -60,17 +66,19 @@ export default function DispatchCenterModal({
     return sedes.filter(s => s.id !== centralWarehouse.id);
   }, [sedes, centralWarehouse]);
 
-  // Cargar inventarios reales de cada sede desde MySQL al abrir el modal
+  // Cargar inventarios reales de TODAS las sedes (incluyendo Puente Piedra) e historial desde MySQL al abrir el modal
   useEffect(() => {
-    if (!isOpen || secondarySedes.length === 0) return;
+    if (!isOpen || sedes.length === 0) return;
 
     let isMounted = true;
-    Promise.all(
-      secondarySedes.map(s => api.getInventoryBySede(s.id).catch(() => []))
-    ).then(results => {
+    Promise.all([
+      ...sedes.map(s => api.getInventoryBySede(s.id).catch(() => [])),
+      api.getDispatchOrders().catch(() => [])
+    ]).then(results => {
       if (!isMounted) return;
+      const historyResult = results[results.length - 1];
       const map = {};
-      secondarySedes.forEach((s, idx) => {
+      sedes.forEach((s, idx) => {
         map[s.id] = {};
         const items = results[idx];
         if (Array.isArray(items)) {
@@ -80,10 +88,13 @@ export default function DispatchCenterModal({
         }
       });
       setDbInventories(map);
+      if (Array.isArray(historyResult)) {
+        setDispatchHistory(historyResult);
+      }
     });
 
     return () => { isMounted = false; };
-  }, [isOpen, secondarySedes]);
+  }, [isOpen, sedes]);
 
   // Inicializar selectores de la Calculadora
   useEffect(() => {
@@ -131,10 +142,13 @@ export default function DispatchCenterModal({
           ? sedeDbStock 
           : Math.max(0, (seed * 5) % 25);
 
-        // Stock disponible en Almacén Central Puente Piedra (directo de prod.stock en MySQL)
-        const centralStock = typeof prod.stock === 'number' && prod.stock > 0 
-          ? prod.stock 
-          : Math.max(15, 30 + ((prod.id * 23) % 40));
+        // Stock disponible en Almacén Central Puente Piedra (directo de Inventario_Sedes sede 1 en MySQL)
+        const centralDbStock = dbInventories[centralWarehouse.id]?.[prod.id];
+        const centralStock = typeof centralDbStock === 'number'
+          ? centralDbStock
+          : (typeof prod.stock === 'number' && prod.stock > 0 
+            ? prod.stock 
+            : Math.max(15, 30 + ((prod.id * 23) % 40)));
 
         // Margen de seguridad operativa (+20% con mínimo de 2 unidades)
         const safetyColchon = Math.max(2, Math.ceil(predictedDemand * 0.20));
@@ -229,27 +243,76 @@ export default function DispatchCenterModal({
     });
   }, [allAnalysisItems, selectedSedeFilter, statusColorFilter, searchTerm]);
 
-  // Manejo de Aprobación de Despacho (con persistencia hacia el backend/MySQL)
-  const handleApprove = (item, amount = null) => {
-    const finalAmount = amount !== null ? amount : item.suggestedDispatch;
-    setApprovedDispatches(prev => ({ ...prev, [item.key]: finalAmount }));
+  // Manejo de Aprobación de Despacho (con persistencia real en MySQL y actualización de stock)
+  const handleApprove = async (item, customAmount = null) => {
+    setCalcValidationError(null);
+    const rawValue = customAmount !== null ? customAmount : item.suggestedDispatch;
+    const finalAmount = Number(rawValue);
 
-    // Registrar en backend / base de datos si el endpoint está disponible
-    api.saveDispatchOrder({
-      sedeOrigenId: centralWarehouse.id,
-      sedeDestinoId: item.sedeId,
-      productoId: item.productId,
-      cantidadEnviada: finalAmount,
-      demandaEstimada: item.predictedDemand,
-      stockEnTienda: item.currentStock,
-      fechaOrden: new Date().toISOString()
-    }).catch(() => {});
+    if (!Number.isFinite(finalAmount) || !Number.isInteger(finalAmount) || finalAmount <= 0) {
+      const errMsg = 'Cantidad inválida: debes ingresar un número entero mayor a 0 unidades para aprobar el despacho.';
+      setCalcValidationError(errMsg);
+      setNotification({ type: 'error', text: errMsg });
+      setTimeout(() => setNotification(null), 5000);
+      return;
+    }
 
-    setNotification({
-      text: `¡Despacho Aprobado! Se programó el envío de ${finalAmount} unidades de "${item.productNombre}" hacia ${item.sedeNombre}.`
-    });
+    setApprovingKey(item.key);
+    try {
+      const res = await api.saveDispatchOrder({
+        sedeOrigenId: centralWarehouse.id,
+        sedeDestinoId: item.sedeId,
+        productoId: item.productId,
+        cantidadEnviada: finalAmount,
+        demandaEstimada: item.predictedDemand,
+        stockEnTienda: item.currentStock,
+        versionModelo: mlPrediction?.version_modelo || 'v1.0-PROY-GradientBoosting',
+        fechaOrden: new Date().toISOString()
+      });
 
-    setTimeout(() => setNotification(null), 4000);
+      const updatedStock = typeof res?.stockNuevo === 'number'
+        ? res.stockNuevo
+        : item.currentStock + finalAmount;
+
+      // Sincronizar de inmediato en la vista del modal
+      setDbInventories(prev => ({
+        ...prev,
+        [item.sedeId]: {
+          ...(prev[item.sedeId] || {}),
+          [item.productId]: updatedStock
+        }
+      }));
+
+      setApprovedDispatches(prev => ({ ...prev, [item.key]: finalAmount }));
+      setDispatchHistory(prev => [{
+        id: res?.id || Date.now(),
+        sede_destino_id: item.sedeId,
+        producto_id: item.productId,
+        cantidad_enviada: finalAmount,
+        stock_anterior: item.currentStock,
+        stock_nuevo: updatedStock,
+        fecha_registro: new Date().toISOString()
+      }, ...prev]);
+      setCalcCustomAdjustment('');
+
+      // Notificar al componente padre (App / AdminDashboard) para recargar inventario global
+      if (onDispatchSuccess) {
+        onDispatchSuccess();
+      }
+
+      setNotification({
+        type: 'success',
+        text: `¡Despacho Aprobado y Guardado en MySQL! Se sumaron +${finalAmount} u. de "${item.productNombre}" a ${item.sedeNombre} (Stock actual: ${updatedStock} u.).`
+      });
+      setTimeout(() => setNotification(null), 5000);
+    } catch (err) {
+      const msg = err?.message || 'Error al registrar el despacho en la base de datos. Inténtalo nuevamente.';
+      setCalcValidationError(msg);
+      setNotification({ type: 'error', text: msg });
+      setTimeout(() => setNotification(null), 5000);
+    } finally {
+      setApprovingKey(null);
+    }
   };
 
   // Cálculo para la Pestaña 2: Detalle de Reposición
@@ -260,6 +323,35 @@ export default function DispatchCenterModal({
       String(i.productId) === String(calcProductId)
     ) || allAnalysisItems[0];
   }, [allAnalysisItems, calcSedeId, calcProductId]);
+
+  // Llamar al modelo ML real en Render cuando se consulta en Pestaña 2 (con degradación controlada)
+  useEffect(() => {
+    if (!isOpen || activeTab !== 'simulator' || !selectedCalcItem) return;
+    let isMounted = true;
+    setMlLoading(true);
+    api.getMlDemandPrediction({
+      sedeId: selectedCalcItem.sedeId,
+      productoId: selectedCalcItem.productId,
+      precio: selectedCalcItem.precio,
+      categoria: selectedCalcItem.categoria,
+      stockActual: selectedCalcItem.currentStock
+    }).then(res => {
+      if (!isMounted) return;
+      setMlPrediction(res && typeof res.demanda_proyectada === 'number' ? res : null);
+    }).finally(() => {
+      if (isMounted) setMlLoading(false);
+    });
+    return () => { isMounted = false; };
+  }, [isOpen, activeTab, selectedCalcItem?.sedeId, selectedCalcItem?.productId, selectedCalcItem?.currentStock]);
+
+  // Animar donut al cambiar a pestaña analytics
+  useEffect(() => {
+    if (activeTab === 'analytics') {
+      const t = setTimeout(() => setDonutAnimated(true), 50);
+      return () => clearTimeout(t);
+    }
+    setDonutAnimated(false);
+  }, [activeTab]);
 
   // Resumen consolidado de unidades a despachar por sede para Pestaña 3
   const demandBySede = useMemo(() => {
@@ -338,13 +430,15 @@ export default function DispatchCenterModal({
 
   if (!isOpen) return null;
 
-  // Disparar animación del donut cuando se abre pestaña analytics
-  if (activeTab === 'analytics' && !donutAnimated) {
-    setTimeout(() => setDonutAnimated(true), 50);
-  }
-  if (activeTab !== 'analytics' && donutAnimated) {
-    setDonutAnimated(false);
-  }
+  // Calcular rango de la semana actual dinámicamente
+  const nowDate = new Date();
+  const dayOfWeek = nowDate.getDay() === 0 ? 7 : nowDate.getDay();
+  const monday = new Date(nowDate);
+  monday.setDate(nowDate.getDate() - dayOfWeek + 1);
+  const sunday = new Date(monday);
+  sunday.setDate(monday.getDate() + 6);
+  const fmtWeekDay = (d) => d.toLocaleDateString('es-PE', { day: 'numeric', month: 'short' });
+  const currentWeekRange = `${fmtWeekDay(monday)} al ${fmtWeekDay(sunday)}`;
 
   // Cálculo trigonométrico para el Donut Chart SVG (radio 58 → viewBox 160x160)
   const totalCount = counts.total || 1;
@@ -399,19 +493,24 @@ export default function DispatchCenterModal({
         <div className="dispatch-period-strip">
           <div className="period-pill">
             <Calendar size={14} />
-            <span>Período de Planificación: <strong>Semana del 24 al 30 de Noviembre</strong></span>
+            <span>Período de Planificación: <strong>Semana del {currentWeekRange}</strong></span>
           </div>
           <div className="period-pill truck-pill">
             <Truck size={14} />
-            <span>Próximo Camión de Reparto: <strong>Sábado 7:00 AM</strong></span>
+            <span>Despachos guardados en BD: <strong>{dispatchHistory.length}</strong> • Camión: <strong>Sábado 7:00 AM</strong></span>
           </div>
         </div>
 
-        {/* Notificación de Éxito al Aprobar */}
+        {/* Notificación de Éxito o Error al Aprobar */}
         {notification && (
-          <div className="fresh-toast-alert">
-            <CheckCircle2 size={18} />
-            <span>{notification.text}</span>
+          <div
+            className="fresh-toast-alert"
+            style={notification.type === 'error' ? { background: '#dc2626' } : undefined}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+              {notification.type === 'error' ? <AlertTriangle size={18} /> : <CheckCircle2 size={18} />}
+              <span>{notification.text}</span>
+            </div>
             <button onClick={() => setNotification(null)}>×</button>
           </div>
         )}
@@ -603,14 +702,19 @@ export default function DispatchCenterModal({
                         {isApproved ? (
                           <div className="badge-approved-done">
                             <Check size={16} />
-                            <span>Despacho Programado ({approvedDispatches[item.key]} unidades)</span>
+                            <span>Despacho Aprobado (+{approvedDispatches[item.key]} u. en BD)</span>
                           </div>
                         ) : item.suggestedDispatch > 0 ? (
                           <button 
                             className="btn-approve-dispatch"
+                            disabled={approvingKey === item.key}
                             onClick={() => handleApprove(item)}
                           >
-                            <span>Aprobar envío de {item.suggestedDispatch} unidades</span>
+                            <span>
+                              {approvingKey === item.key
+                                ? 'Guardando en BD...'
+                                : `Aprobar envío de ${item.suggestedDispatch} unidades`}
+                            </span>
                             <ArrowRight size={16} />
                           </button>
                         ) : (
@@ -628,7 +732,14 @@ export default function DispatchCenterModal({
         )}
 
         {/* ─────────── PESTAÑA 2: DETALLE DE REPOSICIÓN POR PRODUCTO ─────────── */}
-        {activeTab === 'simulator' && selectedCalcItem && (
+        {activeTab === 'simulator' && selectedCalcItem && (() => {
+          const effDemand = mlPrediction?.demanda_proyectada ?? selectedCalcItem.predictedDemand;
+          const effSafety = mlPrediction?.margen_seguridad ?? selectedCalcItem.safetyColchon;
+          const effDispatch = mlPrediction?.unidades_a_despachar ?? selectedCalcItem.suggestedDispatch;
+          const amountDisplay = calcCustomAdjustment !== '' ? calcCustomAdjustment : effDispatch;
+          const isSendingThis = approvingKey === selectedCalcItem.key;
+
+          return (
           <div className="fresh-tab-body">
             <div className="calc-panel-grid">
               
@@ -638,7 +749,7 @@ export default function DispatchCenterModal({
                   <Calculator size={20} className="icon-gold" />
                   <div>
                     <h3>Detalle de Reposición por Producto</h3>
-                    <p>Consulta paso a paso cómo se calcula la cantidad sugerida para cada artículo.</p>
+                    <p>Consulta paso a paso cómo el modelo ML calcula la cantidad sugerida.</p>
                   </div>
                 </div>
 
@@ -649,6 +760,7 @@ export default function DispatchCenterModal({
                     onChange={e => {
                       setCalcSedeId(e.target.value);
                       setCalcCustomAdjustment('');
+                      setCalcValidationError(null);
                     }}
                     className="fresh-dropdown"
                   >
@@ -665,6 +777,7 @@ export default function DispatchCenterModal({
                     onChange={e => {
                       setCalcProductId(e.target.value);
                       setCalcCustomAdjustment('');
+                      setCalcValidationError(null);
                     }}
                     className="fresh-dropdown"
                   >
@@ -692,13 +805,24 @@ export default function DispatchCenterModal({
                   </div>
                   <div className="audit-row highlight-audit">
                     <span>Venta Estimada Próxima Semana:</span>
-                    <strong>~{selectedCalcItem.predictedDemand} unidades</strong>
+                    <strong>{mlLoading ? 'Consultando IA...' : `~${effDemand} unidades`}</strong>
                   </div>
                 </div>
 
-                <div className="calc-auto-note">
+                <div
+                  className="calc-auto-note"
+                  style={mlPrediction
+                    ? { background: '#ecfdf5', borderColor: '#6ee7b7', color: '#065f46' }
+                    : undefined}
+                >
                   <Sparkles size={16} />
-                  <span>Cálculo directo sin estimaciones al ojo ni planillas manuales.</span>
+                  <span>
+                    {mlLoading
+                      ? 'Conectando con motor ML en Render...'
+                      : mlPrediction
+                        ? `Modelo ML Render Activo (${mlPrediction.version_modelo}) — Predicción en vivo`
+                        : 'Modo Contingencia Controlada: Regla determinística local activa sin bloquear al usuario.'}
+                  </span>
                 </div>
               </div>
 
@@ -726,7 +850,7 @@ export default function DispatchCenterModal({
                 <div className="math-explain-box">
                   <div className="math-step">
                     <small>Venta Estimada</small>
-                    <h3>{selectedCalcItem.predictedDemand} unds</h3>
+                    <h3>{effDemand} unds</h3>
                   </div>
                   <span className="math-plus">-</span>
                   <div className="math-step">
@@ -736,23 +860,44 @@ export default function DispatchCenterModal({
                   <span className="math-plus">+</span>
                   <div className="math-step">
                     <small>Colchón (+20%)</small>
-                    <h3>{selectedCalcItem.safetyColchon} unds</h3>
+                    <h3>{effSafety} unds</h3>
                   </div>
                   <span className="math-equals">=</span>
                   <div className="math-step total-step">
                     <small>TOTAL A ENVIAR</small>
-                    <h2 className="highlight-total">{selectedCalcItem.suggestedDispatch} unds</h2>
+                    <h2 className="highlight-total">{effDispatch} unds</h2>
                   </div>
                 </div>
 
                 {/* Explicación Operativa */}
                 <div className="calc-operational-desc">
                   <p>
-                    {selectedCalcItem.suggestedDispatch > 0 
-                      ? `La sede requiere ${selectedCalcItem.suggestedDispatch} unidades para cubrir la venta estimada de la semana (${selectedCalcItem.predictedDemand} unds) y mantener el colchón de seguridad (+${selectedCalcItem.safetyColchon} unds).`
-                      : `La tienda ya cuenta con ${selectedCalcItem.currentStock} unidades en vitrina, lo cual cubre la venta estimada de ${selectedCalcItem.predictedDemand} unidades más el colchón de seguridad (${selectedCalcItem.safetyColchon} unds). No se requiere despacho esta semana.`}
+                    {effDispatch > 0 
+                      ? `La sede requiere ${effDispatch} unidades para cubrir la venta estimada de la semana (${effDemand} unds) y mantener el colchón de seguridad (+${effSafety} unds).`
+                      : `La tienda ya cuenta con ${selectedCalcItem.currentStock} unidades en vitrina, lo cual cubre la venta estimada de ${effDemand} unidades más el colchón de seguridad (${effSafety} unds). No se requiere despacho esta semana.`}
                   </p>
                 </div>
+
+                {calcValidationError && (
+                  <div
+                    style={{
+                      background: '#fef2f2',
+                      border: '1.5px solid #fca5a5',
+                      color: '#991b1b',
+                      padding: '10px 14px',
+                      borderRadius: '10px',
+                      fontSize: '12.5px',
+                      fontWeight: 600,
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '8px',
+                      marginBottom: '12px'
+                    }}
+                  >
+                    <AlertTriangle size={16} style={{ flexShrink: 0 }} />
+                    <span>{calcValidationError}</span>
+                  </div>
+                )}
 
                 {/* Confirmación y Ajuste de Bultos */}
                 <div className="calc-confirm-area">
@@ -760,24 +905,29 @@ export default function DispatchCenterModal({
                     <label>Ajuste manual del supervisor (si el camión lo requiere):</label>
                     <input 
                       type="number" 
-                      min="0" 
-                      placeholder={String(selectedCalcItem.suggestedDispatch)}
+                      placeholder={String(effDispatch)}
                       value={calcCustomAdjustment}
-                      onChange={e => setCalcCustomAdjustment(e.target.value)}
+                      onChange={e => {
+                        setCalcCustomAdjustment(e.target.value);
+                        setCalcValidationError(null);
+                      }}
                       className="custom-qty-box"
                     />
                   </div>
 
                   <button 
                     className="btn-confirm-calc-dispatch"
+                    disabled={isSendingThis}
                     onClick={() => {
-                      const amount = calcCustomAdjustment !== '' ? Number(calcCustomAdjustment) : selectedCalcItem.suggestedDispatch;
-                      handleApprove(selectedCalcItem, amount);
+                      const amount = calcCustomAdjustment !== '' ? Number(calcCustomAdjustment) : effDispatch;
+                      handleApprove({ ...selectedCalcItem, predictedDemand: effDemand, suggestedDispatch: effDispatch }, amount);
                     }}
                   >
                     <Check size={18} />
                     <span>
-                      Aprobar Envío de {calcCustomAdjustment !== '' ? calcCustomAdjustment : selectedCalcItem.suggestedDispatch} unidades
+                      {isSendingThis
+                        ? 'Guardando y sumando stock en MySQL...'
+                        : `Aprobar Envío de ${amountDisplay} unidades`}
                     </span>
                   </button>
                 </div>
@@ -785,7 +935,8 @@ export default function DispatchCenterModal({
 
             </div>
           </div>
-        )}
+          );
+        })()}
 
         {/* ─────────── PESTAÑA 3: GRÁFICOS DE DEMANDA ─────────── */}
         {activeTab === 'analytics' && (

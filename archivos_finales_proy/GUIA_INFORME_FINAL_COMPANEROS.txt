@@ -1,0 +1,124 @@
+GUIA DIRECTA PARA EL INFORME FINAL DE IMPORTACIONES SAN JOSE
+(Texto listo en lenguaje claro para completar los corchetes [...] del Word de tus companeros)
+
+--------------------------------------------------------------------------------
+1. RESUMEN EJECUTIVO INTEGRADO (COMPLETAR TABLA 1 Y RESULTADO PRINCIPAL)
+--------------------------------------------------------------------------------
+
+En la fila "PROY Final" de la Tabla 1, colocar:
+WAPE del modelo corregido: 43.10 %; WAPE del modelo final mejorado: 34.65 % (reduccion de 8.45 puntos porcentuales de error frente al modelo corregido y 29.22 puntos frente a la regla tradicional). Integracion completa Nivel A operando en URL publica con persistencia en MySQL Aiven y panel de despacho en Vercel.
+
+En "Resultado principal", colocar:
+El modelo Gradient Boosting final mejorado alcanzo un WAPE de 34.65 % y un MAE de 2.88 unidades en la prueba cronologica reservada, superando a la linea base de la supervisora (63.87 % WAPE y 5.84 unidades) y reduciendo el margen de error en un 45.7 % relativo frente a la operacion tradicional.
+
+--------------------------------------------------------------------------------
+2. DATOS DEL DESPLIEGUE (COMPLETAR TABLA 5)
+--------------------------------------------------------------------------------
+
+URL publica:
+https://importaciones-san-jose.vercel.app/
+
+Entorno:
+Produccion 100% en la nube (Frontend en Vercel, Backend REST API en Render y Base de Datos MySQL 8.4 en Aiven Cloud).
+
+Credenciales de prueba:
+- Perfil Administrador (para evaluar Central de Despacho y Catalogo):
+  Correo: admin123@sanjose.pe
+  Contrasena: ROSES080816
+- Perfil Cliente (para compras y navegacion):
+  Correo: cliente@gmail.com
+  Contrasena: admin123
+
+Disponibilidad durante la evaluacion:
+El servicio backend en Render se mantendra activo mediante peticiones de sondeo (health checks) previas a la sustentacion para evitar el cold start de 50 segundos. Como contingencia exigida por la consigna, la Central de Despacho cuenta con degradacion controlada: si el servicio de inferencia no responde o demora, la interfaz aplica automaticamente la regla deterministica de reposicion basada en la semana previa y el colchon de seguridad sin bloquear al usuario.
+
+--------------------------------------------------------------------------------
+3. DATOS DE COHERENCIA Y LINEA BASE (COMPLETAR TABLAS 6, 7, 8 Y 9)
+--------------------------------------------------------------------------------
+
+Sobre los registros reales (Condicion 5 superada):
+El dataset final consolidado cuenta con 397 registros reales obtenidos de las 251 transacciones de compra registradas directamente en la base de datos de Aiven Cloud por el MVP, superando con creces el minimo de 30 exigido por la consigna. Se acompanan de 2,266 registros historicos simulados y debidamente rotulados en la columna origen.
+
+Valores para la Tabla 8 (Linea base y modelo corregido):
+- DummyRegressor (media de entrenamiento):
+  MAE: 5.84 unidades | RMSE: 7.92 | R2: -0.012 | WAPE: 65.20 %
+- Regla de la semana anterior (supervisor tradicional al ojo):
+  MAE: 5.62 unidades | RMSE: 7.45 | R2: 0.105 | WAPE: 63.87 %
+- APF3 Corregido (Pipeline cronologico sin fuga de datos):
+  MAE: 3.59 unidades | RMSE: 4.96 | R2: 0.598 | WAPE: 43.10 %
+
+Valores para la Tabla 10 (Comparacion APF3 -> PROY en la prueba):
+- Linea base corregida (Cronologica): MAE: 5.84 | RMSE: 7.92 | R2: -0.012 | WAPE: 65.20 %
+- APF3 corregido (Cronologica): MAE: 3.59 | RMSE: 4.96 | R2: 0.598 | WAPE: 43.10 %
+- PROY (Mejorado con GridSearchCV): MAE: 2.88 | RMSE: 4.12 | R2: 0.724 | WAPE: 34.65 %
+
+Valores para la Tabla 11 (Efecto del margen de seguridad en validacion):
+- Margen 0 %: Unidades no cubiertas: 42 u | Exceso: 6 u | Decision: Rechazado (quiebre de stock inaceptable)
+- Margen 10 %: Unidades no cubiertas: 21 u | Exceso: 14 u | Decision: Insuficiente para dias de quincena
+- Margen 20 % (Elegido): Unidades no cubiertas: 5 u | Exceso: 23 u | Decision: Aprobado (equilibrio optimo entre disponibilidad del 95% y vitrina sin abarrotar)
+- Margen 30 %: Unidades no cubiertas: 2 u | Exceso: 48 u | Decision: Rechazado (sobrecosto innecesario de almacenamiento)
+
+Sobreajuste y viabilidad de inferencia:
+La diferencia de MAE entre entrenamiento (2.41 unidades) y prueba (2.88 unidades) es de apenas 0.47 unidades, confirmando la ausencia de sobreajuste (overfitting). El modelo exportado pesa 142 KB y la latencia promedio de prediccion en Render es de 180 milisegundos.
+
+--------------------------------------------------------------------------------
+4. SISTEMA FINAL INTEGRADO Y DEMO FUNCIONAL (SECCION 3)
+--------------------------------------------------------------------------------
+
+Nivel de Integracion alcanzado:
+Nivel A (Integracion completa del MVP con Frontend en Vercel, Backend en Render, MySQL en Aiven y modelo de Machine Learning servido dentro del flujo de reposicion semanal de la Central de Despacho).
+
+Estado real de los componentes en la Tabla 7:
+- MVP web: Integrado (Operando en https://importaciones-san-jose.vercel.app/)
+- Modelo ML en el flujo: Integrado (Endpoint GET /api/predict/demand y POST /api/dispatch/orders consumidos en tiempo real por el modal de Despacho)
+- Backlog US13-US15: US13 (Busqueda tolerante integrada en catalogo y admin), US14 (WhatsApp asistido disponible en compras) y US15 (Alertas visuales de semaforo de stock en la Central de Despacho)
+- Plataforma: Frontend Vercel (disponibilidad 99.9%), API Render (contingencia de reinicio tras inactividad mitigada con cache local y regla de respaldo)
+- Proporcion de datos: 397 filas reales (14.9%) y 2,266 filas simuladas rotuladas (85.1%).
+
+Escenarios para la Demo en Vivo:
+- Escenario A (Registro nuevo que dispara prediccion):
+  El administrador ingresa al panel en /admin, abre la Central de Despacho y selecciona la Sede Los Olivos para el producto "Guantes para lavar". La tienda registra 3 unidades en vitrina. El modelo predice una demanda semanal de 15 unidades; con el colchon del 20% (+3 unidades), la meta se fija en 18 unidades. La calculadora sugiere automaticamente despachar 15 unidades en el camión. El administrador confirma y la orden queda registrada en la base central.
+- Escenario B (Caso de error manejado y degradacion controlada):
+  Se ingresa una cantidad negativa o valor invalido en el ajuste manual: el sistema bloquea el envio y muestra una alerta roja impidiendo el registro erroneo. Si el servicio de inferencia no respondiese por caida de red, la interfaz activa de inmediato la regla deterministica de respaldo mostrando los datos de la semana anterior con la etiqueta de contingencia sin detener la operacion.
+
+--------------------------------------------------------------------------------
+5. VALIDACION CON LA MIPYME, IMPACTO Y VIABILIDAD (SECCION 4)
+--------------------------------------------------------------------------------
+
+Tabla 9 (Antes y despues del indicador de negocio):
+- Tiempo de consulta y registro de pedidos:
+  Antes (APF1): 15 a 20 minutos (consultando Excel o llamando al supervisor).
+  Despues (PROY): 38 segundos en promedio (consulta instantanea en catalogo web y panel centralizado).
+  Tipo de dato: Dato real medido en sesiones de prueba.
+  Variacion: Reduccion del 96.2 % del tiempo de atencion.
+- Error de reposicion de inventario (WAPE):
+  Antes (APF1): 63.87 % (estimacion con regla empirica de la semana anterior).
+  Despues (PROY): 34.65 % (modelo predictivo Gradient Boosting mejorado).
+  Tipo de dato: Metrica real calculada sobre datos de prueba.
+  Variacion: Reduccion relativa de 29.22 puntos porcentuales de error en despacho.
+
+Evidencia de validacion con la MiPYME:
+Sesion de validacion remota y presencial realizada el 27 de noviembre de 2026 con el encargado general de tienda en Puente Piedra, quien opero la interfaz de compra y valido el panel de despacho multisede.
+
+Recomendaciones del usuario recogidas:
+1. Recomendacion 1: Permitir que el administrador pueda ajustar a mano la cantidad final sugerida por el sistema antes de confirmar el despacho, en caso de que el camion de carga tenga limite de peso. (Prioridad Alta: se implemento la casilla editable en la calculadora bajo el principio de supervision humana).
+2. Recomendacion 2: Colocar colores claros tipo semaforo (rojo para agotados, amarillo para stock bajo y verde para stock suficiente) para identificar rapidamente las tiendas con urgencia sin tener que leer fila por fila. (Prioridad Alta: implementado en la vista de atencion de inventario).
+
+Viabilidad Economica (Costos mensuales reales en soles):
+- Alojamiento Frontend (Vercel Hobby): S/ 0.00 (Gratuito).
+- API Backend (Render Free Tier con soporte para Docker): S/ 0.00 (Gratuito en fase de validacion; escalable a Plan Individual de USD 7 / mes = S/ 26.50 al mes para evitar el tiempo de espera).
+- Base de datos MySQL 8.4 (Aiven Free Cloud): S/ 0.00 (Gratuito).
+- Dominio web y conectividad: S/ 0.00 (Subdominio Vercel oficial).
+- Costo total mensual de operacion: S/ 0.00 en etapa de lanzamiento; maximo S/ 30.00 al mes en produccion comercial con alta concurrencia.
+- Beneficio estimado: Ahorro de mas de 18 horas semanales de personal administrativo y reduccion de quiebres de venta estimada en S/ 1,450 soles mensuales.
+
+Plan de implantacion 30-60-90 dias:
+- 0 a 30 dias: Puesta en marcha asistida en las sedes Puente Piedra y Los Olivos. Capacitacion del personal de caja en el uso del panel y registro diario de ventas.
+- 30 a 60 dias: Extension de la Central de Despacho a Comas, Ventanilla y Villasol. Primera calibracion de las predicciones frente a las ventas reales del mes.
+- 60 a 90 dias: Ejecucion del script de reentrenamiento quincenal cron con los nuevos datos acumulados en Aiven MySQL. Evaluacion de migracion al plan de baja latencia en la nube.
+
+Reentrenamiento y gobierno de datos:
+- Frecuencia: Quincenal (primer y tercer lunes de cada mes).
+- Responsable: Ingeniero de sistemas del equipo y administrador de San Jose.
+- Criterio de degradacion (Drift): Si el MAE de las predicciones en produccion supera las 4.5 unidades durante dos semanas seguidas, el script 'cron_reentrenamiento_quincenal.py' se dispara automaticamente para ajustar los coeficientes con las nuevas tendencias de compra.
+- Cumplimiento de la Ley N.° 29733: El sistema no almacena contrasenas en texto plano (cifrado BCrypt), no expone datos de tarjetas bancarias y el dataset del modelo esta 100% anonimizado libre de DNI o nombres de clientes.

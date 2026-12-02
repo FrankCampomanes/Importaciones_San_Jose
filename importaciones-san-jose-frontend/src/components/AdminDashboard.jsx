@@ -53,7 +53,7 @@ const CATEGORIAS_FORM = [
   'Novedades y Temporada'
 ];
 
-export default function AdminDashboard({ products, onRefreshProducts, sedes, onClose, onOpenDispatch }) {
+export default function AdminDashboard({ products, onRefreshProducts, sedes, onClose, onOpenDispatch, inventoryVersion = 0, onInventoryChanged }) {
   const { token } = useAuth();
   const [activeTab, setActiveTab] = useState('products'); // 'products', 'inventory', 'economic'
   const [searchTerm, setSearchTerm] = useState('');
@@ -119,7 +119,7 @@ export default function AdminDashboard({ products, onRefreshProducts, sedes, onC
       loadReports();
       loadFullInventory();
     }
-  }, [token, sedes]);
+  }, [token, sedes, inventoryVersion]);
 
   const loadFullInventory = async () => {
     const activeToken = token || (typeof localStorage !== 'undefined' ? localStorage.getItem('token') : null);
@@ -504,6 +504,7 @@ export default function AdminDashboard({ products, onRefreshProducts, sedes, onC
       setSelectedProductInventory(null);
       await onRefreshProducts();
       await loadFullInventory();
+      if (onInventoryChanged) onInventoryChanged();
     } catch (e) {
       setFeedback({ type: 'error', text: 'Error actualizando stock: ' + (e.message || 'Error de conexión.') });
     } finally {

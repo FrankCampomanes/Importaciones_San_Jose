@@ -8,7 +8,7 @@ export default function AuthModal({ isOpen, onClose }) {
   const { login } = useAuth();
   const [isRegister, setIsRegister] = useState(false);
   const [correo, setCorreo] = useState('cliente@gmail.com');
-  const [password, setPassword] = useState('cliente123');
+  const [password, setPassword] = useState('admin123');
   const [nombreCompleto, setNombreCompleto] = useState('');
   const [telefono, setTelefono] = useState('');
   const [rol, setRol] = useState('Cliente'); // 'Cliente' | 'Admin'

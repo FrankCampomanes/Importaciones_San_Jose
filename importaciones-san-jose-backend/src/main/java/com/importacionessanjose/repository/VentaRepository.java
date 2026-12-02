@@ -47,7 +47,7 @@ public interface VentaRepository extends JpaRepository<Venta, Integer> {
     @Query("SELECT COUNT(v), COALESCE(SUM(v.total),0) FROM Venta v " +
             "WHERE v.estado = 'Completada' AND v.fechaHora BETWEEN :desde AND :hasta " +
             "AND v.sede.id = :sedeId")
-    Object[] sumarizadoPorSede(@Param("sedeId") Integer sedeId,
+    List<Object[]> sumarizadoPorSede(@Param("sedeId") Integer sedeId,
             @Param("desde") LocalDateTime desde,
             @Param("hasta") LocalDateTime hasta);
 }

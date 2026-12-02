@@ -75,6 +75,12 @@ export default function App() {
   const [isDispatchOpen, setIsDispatchOpen] = useState(false);
   const [loading, setLoading] = useState(true);
   const [, setPromosTick] = useState(0);
+  const [inventoryVersion, setInventoryVersion] = useState(0);
+
+  const triggerInventorySync = () => {
+    setInventoryVersion(v => v + 1);
+    loadInitialData();
+  };
 
   useEffect(() => {
     loadInitialData();
@@ -107,7 +113,7 @@ export default function App() {
       setSedeInventory({});
       setLoadingInventory(false);
     }
-  }, [selectedSede]);
+  }, [selectedSede, inventoryVersion]);
 
   // Redirección de seguridad: Si el usuario no es Admin y está en la vista admin, volver a home
   useEffect(() => {
@@ -501,6 +507,8 @@ export default function App() {
               onRefreshProducts={loadInitialData}
               onClose={() => setCurrentView('home')}
               onOpenDispatch={() => setIsDispatchOpen(true)}
+              inventoryVersion={inventoryVersion}
+              onInventoryChanged={triggerInventorySync}
             />
           </div>
         </main>
@@ -519,6 +527,7 @@ export default function App() {
         sedes={sedes}
         onOpenAuth={() => setIsAuthOpen(true)}
         onOpenMyPurchases={() => { setIsCartOpen(false); setProfileInitialTab('compras'); setIsProfileOpen(true); }}
+        onOrderSuccess={triggerInventorySync}
       />
 
       <ProductModal
@@ -562,6 +571,7 @@ export default function App() {
         products={products}
         sedes={sedes}
         ventasPorProducto={ventasPorProducto}
+        onDispatchSuccess={triggerInventorySync}
       />
     </div>
   );

@@ -22,7 +22,7 @@ import { useAuth } from '../context/AuthContext';
 import { api } from '../services/api';
 import { resolveProductImage } from '../utils/imageUtils';
 
-export default function CartDrawer({ selectedSede, sedes, onOpenAuth, onOpenMyPurchases }) {
+export default function CartDrawer({ selectedSede, sedes, onOpenAuth, onOpenMyPurchases, onOrderSuccess }) {
   const {
     items,
     isCartOpen,
@@ -162,6 +162,7 @@ export default function CartDrawer({ selectedSede, sedes, onOpenAuth, onOpenMyPu
         }))
       });
       clearCart();
+      if (onOrderSuccess) onOrderSuccess();
       setStep('success');
     } catch (err) {
       console.error('Error al procesar compra:', err);
@@ -746,7 +747,7 @@ export default function CartDrawer({ selectedSede, sedes, onOpenAuth, onOpenMyPu
                 <div><span>Cliente / Doc:</span> <strong>{orderResult.numDocumentoCliente}</strong></div>
                 <div><span>Modalidad:</span> <strong>{orderResult.metodoEntrega}</strong></div>
                 {orderResult.metodoEntrega === 'Recojo en Tienda' && (
-                  <div><span>Sede:</span> <strong>{selectedSede?.nombreSede || 'Sede Principal'}</strong></div>
+                  <div><span>Sede:</span> <strong>{orderResult.sedeNombre || resolvedSedeNombre}</strong></div>
                 )}
                 <div><span>Total Pagado:</span> <strong className="voucher-total">S/ {Number(orderResult.total).toFixed(2)}</strong></div>
               </div>

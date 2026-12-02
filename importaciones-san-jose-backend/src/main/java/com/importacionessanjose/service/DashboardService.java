@@ -110,10 +110,17 @@ public class DashboardService {
         // Agrupar por día — se hace en memoria para no complicar la query.
         List<Object[]> porDia = ventaRepository.ventasPorDiaEnRango(r.inicio(), r.fin());
         List<SalesReportResponse.DiaVenta> dias = porDia.stream()
-                .map(o -> new SalesReportResponse.DiaVenta(
-                        ((java.sql.Date) o[0]).toLocalDate(),
-                        (BigDecimal) o[1],
-                        ((Number) o[2]).longValue()))
+                .map(o -> {
+                    LocalDate fecha = switch (o[0]) {
+                        case LocalDate ld -> ld;
+                        case java.sql.Date sd -> sd.toLocalDate();
+                        default -> LocalDate.parse(o[0].toString());
+                    };
+                    return new SalesReportResponse.DiaVenta(
+                            fecha,
+                            (BigDecimal) o[1],
+                            ((Number) o[2]).longValue());
+                })
                 .toList();
 
         return new SalesReportResponse(
@@ -173,7 +180,8 @@ public class DashboardService {
                             .map(this::toTopProducto)
                             .toList();
 
-                    Object[] agg = ventaRepository.sumarizadoPorSede(sede.getId(), r.inicio(), r.fin());
+                    List<Object[]> rows = ventaRepository.sumarizadoPorSede(sede.getId(), r.inicio(), r.fin());
+                    Object[] agg = (rows != null && !rows.isEmpty()) ? rows.get(0) : null;
                     Long pedidos = (agg != null && agg.length > 0 && agg[0] != null) ? ((Number) agg[0]).longValue() : 0L;
                     BigDecimal total = (agg != null && agg.length > 1 && agg[1] != null) ? (BigDecimal) agg[1] : BigDecimal.ZERO;
 
